@@ -10,6 +10,26 @@ class Api::V1::BooksController < ApplicationController
     render json: @book
   end
 
+  def create
+    book = Book.new(set_book)
+
+    if book.save
+      render json: book, status: :created
+    else
+      render json: { errors: book.errors.full_messages }, status: :unprocessable_entity
+    end
+  end
+
+  def update
+    @book = Book.find(params[:id])
+
+    if @book.update(set_book)
+      render json: @book, status: :ok
+    else
+      render json: { errors: @book.errors.full_messages }, status: :unprocessable_entity
+    end
+  end
+
   private
 
   def set_book
