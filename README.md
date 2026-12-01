@@ -21,6 +21,19 @@ Things you may want to cover:
 
 * Deployment instructions
 
+## Local development
+
+Copy the local PostgreSQL placeholders before running setup:
+
+```sh
+cp .env.example .env
+docker compose up -d db
+bin/setup
+```
+
+The example values are for local development only. `.env` is ignored by Git; do
+not put production credentials in `.env.example`.
+
 ## Commit messages
 
 Install the Node development dependencies with `npm install`. Husky then checks

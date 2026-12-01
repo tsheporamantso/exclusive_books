@@ -32,9 +32,10 @@ When assisting with Git operations, follow these conventions:
 
 ### 5. Pull requests
 - Create pull requests using GitHub CLI (`gh`).
-- Target the main branch unless instructed otherwise.
 - Write meaningful PR titles and descriptions.
 - Include a summary of changes and relevant test results.
+- Target dev as the default base branch for pull requests.
+- Only target main when explicitly instructed.
 
 ### 6. Code reviews
 - Review changes for:
