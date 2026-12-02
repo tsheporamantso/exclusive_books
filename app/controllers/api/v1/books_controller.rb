@@ -40,6 +40,6 @@ class Api::V1::BooksController < ApplicationController
   private
 
   def set_book
-    params.require(:book).permit(:title, :author, :price)
+    params.require(:book).permit(:title, :author, :price, :ratings, :synopsis, :category)
   end
 end
