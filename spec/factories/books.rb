@@ -1,10 +1,10 @@
 FactoryBot.define do
   factory :book do
-    title { "The Great Gaysby" }
-    author { "Dumisani Ramantso" }
+    title { "Dumisani Ramantso" }
+    author{ "Matshidiso Ramantso" }
     price { 668 }
-    synopsis { "The great story about the legend Dumisani Ramantso" }
+    synopsis { "The love I have for my son could not keep me away from him for long. Autobiography of a grieving mother" }
     ratings { 5 }
-    category{ "Biography" }
+    category { "Biography" }
   end
 end
