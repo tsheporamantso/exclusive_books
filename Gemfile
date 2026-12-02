@@ -41,6 +41,7 @@ group :development, :test do
   
   gem 'rspec-rails', '~> 8.0.0'
   gem 'factory_bot_rails'
+  gem 'shoulda-matchers', '~> 8.0'
 
   # Audits gems for known security defects (use config/bundler-audit.yml to ignore issues)
   gem "bundler-audit", require: false
