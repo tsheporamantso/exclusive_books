@@ -1,13 +1,13 @@
 class Api::V1::BooksController < ApplicationController
   
   def index
-    @books = Book.all
-    render json: @books
+    books = Book.all
+    render json: books
   end
 
   def show
-    @book = Book.find(params[:id])
-    render json: @book
+    book = Book.find(params[:id])
+    render json: book
   end
 
   def create
@@ -21,13 +21,20 @@ class Api::V1::BooksController < ApplicationController
   end
 
   def update
-    @book = Book.find(params[:id])
+    book = Book.find(params[:id])
 
-    if @book.update(set_book)
-      render json: @book, status: :ok
+    if book.update(set_book)
+      render json: book, status: :ok
     else
-      render json: { errors: @book.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: book.errors.full_messages }, status: :unprocessable_entity
     end
+  end
+
+  def destroy
+    book = Book.find(params[:id])
+
+    book.destroy
+    head :no_content
   end
 
   private
