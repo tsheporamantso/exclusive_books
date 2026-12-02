@@ -1,0 +1,44 @@
+class Api::V1::BooksController < ApplicationController
+  def index
+    books = Book.all
+    render json: books
+  end
+
+  def show
+    book = Book.find(params[:id])
+    render json: book
+  end
+
+  def create
+    book = Book.new(set_book)
+
+    if book.save
+      render json: book, status: :created
+    else
+      render json: { errors: book.errors.full_messages }, status: :unprocessable_entity
+    end
+  end
+
+  def update
+    book = Book.find(params[:id])
+
+    if book.update(set_book)
+      render json: book, status: :ok
+    else
+      render json: { errors: book.errors.full_messages }, status: :unprocessable_entity
+    end
+  end
+
+  def destroy
+    book = Book.find(params[:id])
+
+    book.destroy
+    head :no_content
+  end
+
+  private
+
+  def set_book
+    params.require(:book).permit(:title, :author, :price, :ratings, :synopsis, :category)
+  end
+end
