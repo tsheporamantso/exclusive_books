@@ -13,26 +13,23 @@ RSpec.describe "Api::V1::Books", type: :request do
   end
 
   describe "POST api/v1/books" do
-    it "should create book with valid params" do
-      FactoryBot.create(:book)
-
-      params = {
-        book: {
-          title: "Memor of D.Ramantso",
-          author: "D Ramantso",
-          price: 668,
-          ratings: 5,
-          synopsis: "The days and times of Dumisani Ramantso",
-          category: "Biography"
-        }
+    
+    let(:author) { FactoryBot.create(:author) }
+    
+    let(:valid_params) {
+      {
+        book: FactoryBot.attributes_for(:book, author_id: author.id)
       }
+    }
+    
+    it "should create book with valid params" do
 
       expect {
-        post "/api/v1/books", params: params, as: :json
+        post "/api/v1/books", params: valid_params, as: :json
       }.to change(Book, :count).by(1)
 
       expect(response).to have_http_status(:created)
-      expect(response.parsed_body).to include("author" => "D Ramantso")
+      expect(response.parsed_body).to include("category" => "Biography")
     end
 
     it "returns 422 with invalid params" do
