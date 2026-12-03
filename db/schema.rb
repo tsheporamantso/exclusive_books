@@ -10,18 +10,21 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_084957) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_112219) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
   create_table "authors", force: :cascade do |t|
-    t.string "first_name"
-    t.string "last_name"
+    t.string "first_name", null: false
+    t.string "last_name", null: false
     t.string "email"
     t.string "contact_number"
-    t.date "date_of_birth"
+    t.date "date_of_birth", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_authors_on_email", unique: true
+    t.check_constraint "date_of_birth <= CURRENT_DATE", name: "dob_not_in_future"
+    t.check_constraint "email::text ~* '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'::text", name: "email_format_check"
   end
 
   create_table "books", force: :cascade do |t|
