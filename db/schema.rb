@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_112219) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_155202) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -29,15 +29,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_112219) do
 
   create_table "books", force: :cascade do |t|
     t.string "title", null: false
-    t.string "author", null: false
     t.decimal "price", precision: 10, scale: 2
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "synopsis", null: false
     t.decimal "ratings", precision: 3, scale: 2, null: false
     t.string "category", null: false
-    t.bigint "author_id"
-    t.date "published_year"
+    t.bigint "author_id", null: false
+    t.date "published_year", null: false
     t.index ["author_id"], name: "index_books_on_author_id"
     t.check_constraint "published_year <= CURRENT_DATE", name: "published_year_not_in_future"
   end
