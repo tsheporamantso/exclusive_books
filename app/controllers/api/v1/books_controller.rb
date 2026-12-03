@@ -10,7 +10,7 @@ class Api::V1::BooksController < ApplicationController
   end
 
   def create
-    book = Book.new(set_book)
+    book = Book.new(book_params)
 
     if book.save
       render json: book, status: :created
@@ -22,7 +22,7 @@ class Api::V1::BooksController < ApplicationController
   def update
     book = Book.find(params[:id])
 
-    if book.update(set_book)
+    if book.update(book_params)
       render json: book, status: :ok
     else
       render json: { errors: book.errors.full_messages }, status: :unprocessable_entity
@@ -38,7 +38,7 @@ class Api::V1::BooksController < ApplicationController
 
   private
 
-  def set_book
+  def book_params
     params.require(:book).permit(:title, :author, :price, :ratings, :synopsis, :category)
   end
 end

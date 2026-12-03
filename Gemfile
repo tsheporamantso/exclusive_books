@@ -39,6 +39,10 @@ group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
 
+  gem "rspec-rails", "~> 8.0.0"
+  gem "factory_bot_rails"
+  gem "shoulda-matchers", "~> 8.0"
+
   # Audits gems for known security defects (use config/bundler-audit.yml to ignore issues)
   gem "bundler-audit", require: false
 
