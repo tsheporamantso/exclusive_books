@@ -13,17 +13,15 @@ RSpec.describe "Api::V1::Books", type: :request do
   end
 
   describe "POST api/v1/books" do
-    
     let(:author) { FactoryBot.create(:author) }
-    
+
     let(:valid_params) {
       {
         book: FactoryBot.attributes_for(:book, author_id: author.id)
       }
     }
-    
-    it "should create book with valid params" do
 
+    it "should create book with valid params" do
       expect {
         post "/api/v1/books", params: valid_params, as: :json
       }.to change(Book, :count).by(1)

@@ -1,17 +1,17 @@
 class Author < ApplicationRecord
   has_many :books, dependent: :destroy
 
-  validates :first_name, :last_name, 
-            presence: true, 
+  validates :first_name, :last_name,
+            presence: true,
             length: { minimum: 2, maximum: 50  }
-  validates :date_of_birth, 
+  validates :date_of_birth,
             presence: true,
             comparison: {
               greater_than_or_equal_to: -> { 120.years.ago.to_date },
               less_than_or_equal_to: -> { Date.current },
               message: "must be a valid past date"
             }
-  
+
   # Remove accidental spaces and standardizes casing
   normalizes :email, with: ->(email) { email.strip.downcase }
   validates :email,

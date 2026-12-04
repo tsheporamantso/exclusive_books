@@ -1,7 +1,6 @@
 require 'rails_helper'
 
 RSpec.describe Author, type: :model do
-
   it { should have_many(:books) }
   it { should validate_presence_of(:first_name) }
   it { should validate_presence_of(:last_name) }
@@ -19,12 +18,12 @@ RSpec.describe Author, type: :model do
     .with_message("must be a valid past date") }
 
   it { should validate_comparison_of(:date_of_birth)
-    .is_less_than_or_equal_to(->(_) { Date.current})
+    .is_less_than_or_equal_to(->(_) { Date.current })
     .with_message("must be a valid past date")}
 
   it { should allow_value("tshepo.ramantso@outlook.com")
     .for(:email) }
-  
+
   it { should allow_value(nil)
     .for(:email) }
 

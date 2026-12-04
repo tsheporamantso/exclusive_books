@@ -1,5 +1,5 @@
 class ChangeColumnPublishedYear < ActiveRecord::Migration[8.1]
-  def up 
+  def up
     change_column :books, :published_year, :date, using: "TO_DATE(published_year, 'YYYY')"
   end
 
