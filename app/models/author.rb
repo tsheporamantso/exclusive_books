@@ -15,10 +15,10 @@ class Author < ApplicationRecord
   # Remove accidental spaces and standardizes casing
   normalizes :email, with: ->(email) { email.strip.downcase }
   validates :email,
-            uniqueness: { case_sensetive: false },
+            uniqueness: { case_sensitive: false },
             length: { maximum: 255 },
             format: {
               with: URI::MailTo::EMAIL_REGEXP,
-              message: "must be a valid emai address"
+              message: "must be a valid email address"
             }
 end
