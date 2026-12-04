@@ -32,6 +32,13 @@ class Api::V1::AuthorsController < ApplicationController
     end
   end
 
+  def destroy
+    author = Author.find(params[:id])
+
+    author.destroy
+    head :no_content
+  end
+
   private
 
   def author_params
