@@ -21,6 +21,17 @@ class Api::V1::AuthorsController < ApplicationController
     end
   end
 
+  def update
+    author = Author.find(params[:id])
+
+    if author.update(author_params)
+      render json: author, status: :ok
+    else
+      render json: { errors: author.errors.full_messages }, 
+        status: :unprocessable_content
+    end
+  end
+
   private
 
   def author_params
