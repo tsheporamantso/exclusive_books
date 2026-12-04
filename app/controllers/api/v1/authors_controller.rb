@@ -35,8 +35,12 @@ class Api::V1::AuthorsController < ApplicationController
   def destroy
     author = Author.find(params[:id])
 
-    author.destroy
-    head :no_content
+    if author.destroy  
+      head :no_content
+    else
+      render json: {errors: author.errors.full_messages},
+        status: :unprocessable_content
+    end
   end
 
   private
