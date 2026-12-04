@@ -19,6 +19,7 @@ class Author < ApplicationRecord
             length: { maximum: 255 },
             format: {
               with: URI::MailTo::EMAIL_REGEXP,
+              allow_blank: true,
               message: "must be a valid email address"
             }
 end

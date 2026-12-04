@@ -24,6 +24,9 @@ RSpec.describe Author, type: :model do
 
   it { should allow_value("tshepo.ramantso@outlook.com")
     .for(:email) }
+  
+  it { should allow_value(nil)
+    .for(:email) }
 
   it { should_not allow_value("TSHEPO.RAMANTSO.COM")
     .for(:email)
