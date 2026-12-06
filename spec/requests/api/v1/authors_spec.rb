@@ -11,6 +11,19 @@ RSpec.describe "Api::V1::Authors", type: :request do
     end
   end
 
+  describe "GET api/v1/authors/:id" do
+  
+    it "should return single author" do
+      author = FactoryBot.create(:author)
+
+      get "/api/v1/authors/#{author.id}"
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body).to include("first_name" => "Tshepo")
+    end
+
+  end
+
   describe "POST api/v1/authors" do
     let(:author) { FactoryBot.create(:author) }
 
