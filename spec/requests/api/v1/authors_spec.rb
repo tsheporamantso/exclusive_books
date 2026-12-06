@@ -3,11 +3,22 @@ require 'rails_helper'
 RSpec.describe "Api::V1::Authors", type: :request do
   describe "GET api/v1/authors" do
     it "return a success response" do
-      FactoryBot.create(:author)
+     author =  FactoryBot.create(:author)
       get "/api/v1/authors", as: :json
 
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body.size).to eq(1)
+      expect(response.parsed_body).to include(
+        a_hash_including(
+          "first_name" => "Tshepo",
+          "last_name" => "Ramantso",
+          "email" => "tgramantso@outlook.com",
+          "contact_number" => "0651443709",
+          "date_of_birth" => "1983-12-19",
+          "created_at" => author.created_at.as_json,
+          "updated_at" => author.updated_at.as_json
+        )
+      )
     end
   end
 
