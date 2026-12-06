@@ -108,7 +108,11 @@ RSpec.describe "Api::V1::Authors", type: :request do
     end
 
     it "should return 404 with invalid author id" do
-      delete "/api/v1/authors/#{2}"
+      author = FactoryBot.create(:author)
+      author.destroy!
+
+      delete "/api/v1/authors/#{author.id}"
+
       expect(response).to have_http_status(:not_found)
     end
   end
