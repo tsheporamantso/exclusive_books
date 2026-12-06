@@ -1,5 +1,4 @@
 class Api::V1::AuthorsController < ApplicationController
-
   def index
     authors = Author.all
     render json: authors
@@ -16,7 +15,7 @@ class Api::V1::AuthorsController < ApplicationController
     if author.save
       render json: author, status: :created
     else
-      render json: { errors: author.errors.full_messages }, 
+      render json: { errors: author.errors.full_messages },
         status: :unprocessable_content
     end
   end
@@ -27,7 +26,7 @@ class Api::V1::AuthorsController < ApplicationController
     if author.update(author_params)
       render json: author, status: :ok
     else
-      render json: { errors: author.errors.full_messages }, 
+      render json: { errors: author.errors.full_messages },
         status: :unprocessable_content
     end
   end
@@ -35,10 +34,10 @@ class Api::V1::AuthorsController < ApplicationController
   def destroy
     author = Author.find(params[:id])
 
-    if author.destroy  
+    if author.destroy
       head :no_content
     else
-      render json: {errors: author.errors.full_messages},
+      render json: { errors: author.errors.full_messages },
         status: :unprocessable_content
     end
   end
