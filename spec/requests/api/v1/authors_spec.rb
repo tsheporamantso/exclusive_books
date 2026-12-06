@@ -5,7 +5,7 @@ RSpec.describe "Api::V1::Authors", type: :request do
     it "return a success response" do
       FactoryBot.create(:author)
       get "/api/v1/authors", as: :json
-      
+
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body.size).to eq(1)
     end
@@ -21,11 +21,10 @@ RSpec.describe "Api::V1::Authors", type: :request do
     }
 
      it "should create author with valid params" do
-      
        expect {
         post "/api/v1/authors", params: valid_params, as: :json
       }.to change(Author, :count).by(1)
-        
+
        expect(response).to have_http_status(:created)
        expect(response.parsed_body).to include("first_name" => "Tshepo")
      end
@@ -45,7 +44,6 @@ RSpec.describe "Api::V1::Authors", type: :request do
   end
 
   describe "PATCH api/v1/authors/:id" do
-
     it "should update author with valid params" do
       author = FactoryBot.create(:author, first_name: "Old Name")
 
@@ -88,7 +86,6 @@ RSpec.describe "Api::V1::Authors", type: :request do
     end
 
     it "should return 404 with invalid author id" do
-    
       delete "/api/v1/authors/#{2}"
       expect(response).to have_http_status(:not_found)
     end
