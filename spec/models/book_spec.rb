@@ -30,4 +30,40 @@ RSpec.describe Book, type: :model do
   it { should validate_length_of(:title).is_at_most(50) }
   it { should validate_length_of(:category).is_at_most(50) }
   it { should validate_length_of(:synopsis).is_at_most(2000) }
+
+  context "book_image attachment" do
+    book = FactoryBot.build(:book)
+
+    it "is valid with a JPEG. PNG, WebP image under 5MB" do
+      book.book_image.attach(
+        io: StringIO.new("fate image bytes"),
+        filename: "cover.jpg",
+        content_type: "image/jpeg"
+      )
+
+      expect(book).to be_valid
+    end
+
+    it "is invalid with an unsuported file type" do
+      book.book_image.attach(
+        io: StringIO.new("fake pdf bytes"),
+        filename: "document.pdf",
+        content_type: "application/pdf"
+      )
+
+      expect(book).not_to be_valid
+      expect(book.errors[:book_image]).to include("must be a JPEG, PNG, or WebP image")
+    end
+
+    it "is invalid when larger than 5MB" do
+      book.book_image.attach(
+      io: StringIO.new("a" * 6.megabytes),
+      filename: "huge_cover.png",
+      content_type: "image/png"
+    )
+
+    expect(book).not_to be_valid
+    expect(book.errors[:book_image]).to include("is too big (maximum size is 5MB)")
+    end
+  end
 end

@@ -56,4 +56,3 @@ end
 gem "dotenv-rails", ">= 3.2"
 gem "aws-sdk-s3", require: false
 gem "rack-cors"
-
