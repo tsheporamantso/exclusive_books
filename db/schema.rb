@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_131342) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_135811) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -65,6 +65,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_131342) do
     t.string "category", null: false
     t.bigint "author_id", null: false
     t.date "published_year", null: false
+    t.index "lower((category)::text)", name: "index_books_on_lower_category"
     t.index ["author_id"], name: "index_books_on_author_id"
     t.check_constraint "published_year <= CURRENT_DATE", name: "published_year_not_in_future"
   end

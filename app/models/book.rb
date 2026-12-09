@@ -5,25 +5,16 @@ class Book < ApplicationRecord
 
   belongs_to :author
 
-  validate :acceptable_book_image
+  include Validatable
 
-  validates :title,
-            :category,
-            length: { minimum: 5, maximum: 50 },
-            presence: true
+  scope :by_category, ->(category) {
+    where("LOWER(category) = ?", category.downcase) if category.present?
+  }
 
-  validates :price,
-            numericality: { greater_than: 0 }
-
-  validates :ratings,
-            presence: true,
-            numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: 5  }
-
-  validates :synopsis,
-            presence: true,
-            length: { minimum: 5, maximum: 2000 }
-
-  validates :published_year, presence: true
+  scope :sort_by_category, ->(direction) {
+    dir = %w[asc desc].include?(direction&.downcase) ? direction.downcase : "asc"
+    order(category: dir)
+  }
 
   def book_image_url
     return nil unless book_image.attached?
