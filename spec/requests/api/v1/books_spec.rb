@@ -23,6 +23,46 @@ RSpec.describe "Api::V1::Books", type: :request do
         )
       )
     end
+
+    it "should return books when filtered" do 
+      
+      book = FactoryBot.create(:book, category: "Biography")
+      other = FactoryBot.create(:book, category: "Fantasy")
+
+      get "/api/v1/books/?category=#{book.category}"
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.size).to eq(1)
+      expect(response.parsed_body).not_to include(other.category)
+      expect(response.parsed_body.first).to include(
+        "title" => book.title,
+        "category" => "Biography"
+      )
+    end
+    
+    it "returns books sorted by category ascending" do
+      FactoryBot.create(:book, category: "Science Fiction")
+      FactoryBot.create(:book, category: "Biography")
+      FactoryBot.create(:book, category: "Fantasy")
+
+      get "/api/v1/books", params: { sort: "asc" }
+
+      expect(response).to have_http_status(:ok)
+      categories = response.parsed_body.map { |b| b["category"] }
+      expect(categories).to eq(["Biography", "Fantasy", "Science Fiction"])
+    end
+
+    it "returns books sorted by category descending" do
+      FactoryBot.create(:book, category: "Biography")
+      FactoryBot.create(:book, category: "Science Fiction")
+      FactoryBot.create(:book, category: "Fantasy")
+
+      get "/api/v1/books", params: { sort:  "desc" }
+
+      expect(response).to have_http_status(:ok)
+      categories = response.parsed_body.map { |b| b["category"] }
+      expect(categories).to eq(["Science Fiction", "Fantasy", "Biography"])
+    end
   end
 
   describe "POST api/v1/books" do
