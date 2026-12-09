@@ -7,8 +7,8 @@ class Book < ApplicationRecord
 
   include Validatable
 
-  scope :by_category, ->(category) { 
-    where("LOWER(category) = ?", category.downcase) if category.present? 
+  scope :by_category, ->(category) {
+    where("LOWER(category) = ?", category.downcase) if category.present?
   }
 
   scope :sort_by_category, ->(direction) {
