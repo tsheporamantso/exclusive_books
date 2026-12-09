@@ -1,44 +1,44 @@
 class Api::V1::BooksController < ApplicationController
   def index
-    books = Book.all
-    render json: books
+   @books = Book.all
+   render json: @books.as_json(methods: :book_image_url)
   end
 
   def show
-    book = Book.find(params[:id])
-    render json: book
+    @book = Book.find(params[:id])
+    render json: @book.as_json(methods: :book_image_url)
   end
 
   def create
-    book = Book.new(book_params)
+    @book = Book.new(book_params)
 
-    if book.save
-      render json: book, status: :created
+    if @book.save
+      render json: @book.as_json(methods: :book_image_url), status: :created
     else
-      render json: { errors: book.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: @book.errors.full_messages }, status: :unprocessable_entity
     end
   end
 
   def update
-    book = Book.find(params[:id])
+    @book = Book.find(params[:id])
 
-    if book.update(book_params)
-      render json: book, status: :ok
+    if @book.update(book_params)
+      render json: @book.as_json(methods: :book_image_url), status: :ok
     else
-      render json: { errors: book.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: @book.errors.full_messages }, status: :unprocessable_entity
     end
   end
 
   def destroy
-    book = Book.find(params[:id])
+    @book = Book.find(params[:id])
 
-    book.destroy
+    @book.destroy
     head :no_content
   end
 
   private
 
   def book_params
-    params.require(:book).permit(:title, :author, :price, :ratings, :synopsis, :category, :author_id, :published_year)
+    params.require(:book).permit(:title, :author, :price, :ratings, :synopsis, :category, :author_id, :published_year, :book_image)
   end
 end
