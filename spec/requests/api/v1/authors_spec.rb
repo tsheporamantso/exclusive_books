@@ -12,7 +12,7 @@ RSpec.describe "Api::V1::Authors", type: :request do
         a_hash_including(
           "first_name" => "Tshepo",
           "last_name" => "Ramantso",
-          "email" => author.email, 
+          "email" => author.email,
           "contact_number" => "0651443709",
           "date_of_birth" => "1983-12-19",
           "created_at" => author.created_at.as_json,
