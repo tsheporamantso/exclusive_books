@@ -13,7 +13,7 @@ class Api::V1::BooksController < ApplicationController
     @book = Book.new(book_params)
 
     if @book.save
-      render json: @book, status: :created
+      render json: @book.as_json(methods: :book_image_url), status: :created
     else
       render json: { errors: @book.errors.full_messages }, status: :unprocessable_entity
     end

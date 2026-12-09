@@ -28,7 +28,7 @@ class Book < ApplicationRecord
   def book_image_url
     return nil unless book_image.attached?
 
-    rails_blob_url(book_image, only_path: false)
+    rails_blob_url(book_image, only_path: true)
   end
 
   private

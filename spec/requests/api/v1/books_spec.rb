@@ -3,34 +3,62 @@ require 'rails_helper'
 RSpec.describe "Api::V1::Books", type: :request do
   describe "GET api/v1/books" do
     it "returns a success response" do
-      FactoryBot.create(:book)
+     book = FactoryBot.create(:book)
 
       get "/api/v1/books", as: :json
 
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body.size).to eq(1)
+      expect(response.parsed_body).to include(
+        a_hash_including(
+          "title" => "Dumisani Ramantso",
+          "price" => "668.0",
+          "synopsis" => "The love I have for my son could not keep me away from him for long. Autobiography of a grieving mother",
+          "ratings" => "5.0",
+          "category" => "Biography",
+          "published_year" => "2026-01-01",
+          "created_at" => book.created_at.as_json,
+          "updated_at" => book.updated_at.as_json,
+          "book_image_url" => nil
+        )
+      )
     end
   end
 
   describe "POST api/v1/books" do
+    let(:image_file) { fixture_file_upload("test_cover.jpg", "image/jpeg") }
+
     let(:author) { FactoryBot.create(:author) }
 
     let(:valid_params) {
       {
-        book: FactoryBot.attributes_for(:book, author_id: author.id)
+        book: FactoryBot.attributes_for(
+          :book,
+          title: "Long Walk to Freedom",
+          author_id: author.id,
+          price: 350,
+          synopsis: "Autobiography of Nelson Mandela chronicling his early life and years in prison.",
+          ratings: 5.0,
+          category: "Biography",
+          published_year: "1994-01-01",
+          book_image: image_file
+        )
       }
     }
 
-    it "should create book with valid params" do
+    it "creates a book with an attached image and returns book_image_url" do
       expect {
-        post "/api/v1/books", params: valid_params, as: :json
+        post "/api/v1/books", params: valid_params
       }.to change(Book, :count).by(1)
 
       expect(response).to have_http_status(:created)
-      expect(response.parsed_body).to include("category" => "Biography")
+      expect(Book.last.book_image).to be_attached
+      expect(response.parsed_body["book_image_url"]).to be_present
+      expect(response.parsed_body["book_image_url"]).to include("rails/active_storage/blobs/redirect")
+      expect(response.parsed_body["book_image_url"]).to end_with("test_cover.jpg")
     end
 
-    it "returns 422 with invalid params" do
+    it "returns 422 unprocessable content when updating with invalid params" do
       params = { book: { title: "" } }
 
       expect {
@@ -42,15 +70,30 @@ RSpec.describe "Api::V1::Books", type: :request do
   end
 
   describe "PATCH api/v1/books/:id" do
-    it "updates the book" do
-      book = FactoryBot.create(:book, title: "Old title")
+    let(:book) {FactoryBot. create(:book) }
+    let(:new_image) { fixture_file_upload("test_cover.jpg", "image/jpeg") }
 
-      params = { book: { title: "New Title" } }
-
-      patch "/api/v1/books/#{book.id}", params: params, as: :json
-
+    it "updates the book image and returns the new book_image_url" do
+      patch "/api/v1/books/#{book.id}", params: { book: { book_image: new_image } }
+      
       expect(response).to have_http_status(:ok)
-      expect(book.reload.title).to eq("New Title")
+      expect(book.reload.book_image).to be_attached
+      expect(response.parsed_body["book_image_url"]).to end_with("test_cover.jpg")
+    end
+
+    it "return 422 unprocessable content when uploading an invalid file type" do
+      invalid_file = fixture_file_upload(Rails.root.join("Gemfile"), "text/plain")
+
+      patch "/api/v1/books/#{book.id}", params: {
+        book: {
+          book_image: invalid_file
+        }
+      }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["errors"]).to include(
+        "Book image must be a JPEG, PNG, or WebP image"
+      )
     end
   end
 
