@@ -70,12 +70,12 @@ RSpec.describe "Api::V1::Books", type: :request do
   end
 
   describe "PATCH api/v1/books/:id" do
-    let(:book) {FactoryBot. create(:book) }
+    let(:book) { FactoryBot. create(:book) }
     let(:new_image) { fixture_file_upload("test_cover.jpg", "image/jpeg") }
 
     it "updates the book image and returns the new book_image_url" do
       patch "/api/v1/books/#{book.id}", params: { book: { book_image: new_image } }
-      
+
       expect(response).to have_http_status(:ok)
       expect(book.reload.book_image).to be_attached
       expect(response.parsed_body["book_image_url"]).to end_with("test_cover.jpg")
