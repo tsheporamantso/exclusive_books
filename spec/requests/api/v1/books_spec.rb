@@ -24,8 +24,7 @@ RSpec.describe "Api::V1::Books", type: :request do
       )
     end
 
-    it "should return books when filtered" do 
-      
+    it "should return books when filtered" do
       book = FactoryBot.create(:book, category: "Biography")
       other = FactoryBot.create(:book, category: "Fantasy")
 
@@ -39,7 +38,7 @@ RSpec.describe "Api::V1::Books", type: :request do
         "category" => "Biography"
       )
     end
-    
+
     it "returns books sorted by category ascending" do
       FactoryBot.create(:book, category: "Science Fiction")
       FactoryBot.create(:book, category: "Biography")
@@ -49,7 +48,7 @@ RSpec.describe "Api::V1::Books", type: :request do
 
       expect(response).to have_http_status(:ok)
       categories = response.parsed_body.map { |b| b["category"] }
-      expect(categories).to eq(["Biography", "Fantasy", "Science Fiction"])
+      expect(categories).to eq([ "Biography", "Fantasy", "Science Fiction" ])
     end
 
     it "returns books sorted by category descending" do
@@ -61,7 +60,7 @@ RSpec.describe "Api::V1::Books", type: :request do
 
       expect(response).to have_http_status(:ok)
       categories = response.parsed_body.map { |b| b["category"] }
-      expect(categories).to eq(["Science Fiction", "Fantasy", "Biography"])
+      expect(categories).to eq([ "Science Fiction", "Fantasy", "Biography" ])
     end
   end
 
