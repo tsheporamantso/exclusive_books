@@ -32,7 +32,7 @@ RSpec.describe Book, type: :model do
   it { should validate_length_of(:synopsis).is_at_most(2000) }
 
   context "book_image attachment" do
-    book = FactoryBot.build(:book)
+    let(:book) { FactoryBot.build(:book) }
 
     it "is valid with a JPEG. PNG, WebP image under 5MB" do
       book.book_image.attach(
