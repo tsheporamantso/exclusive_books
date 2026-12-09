@@ -32,7 +32,8 @@ RSpec.describe "Api::V1::Books", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body.size).to eq(1)
-      expect(response.parsed_body).not_to include(other.category)
+      expect(response.parsed_body.map { |b| b["category"] })
+        .not_to include(other.category)
       expect(response.parsed_body.first).to include(
         "title" => book.title,
         "category" => "Biography"
