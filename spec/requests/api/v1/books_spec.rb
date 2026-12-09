@@ -80,6 +80,17 @@ RSpec.describe "Api::V1::Books", type: :request do
       expect(book.reload.book_image).to be_attached
       expect(response.parsed_body["book_image_url"]).to end_with("test_cover.jpg")
     end
+    
+    it "should update book when correct params are passed" do
+      
+      params = { book: { title: "Long Walk to Freedom" } }
+
+      patch "/api/v1/books/#{book.id}", params: params
+
+      expect(response).to have_http_status(:ok)
+      expect(book.reload.title).to eq("Long Walk to Freedom")
+
+    end
 
     it "return 422 unprocessable content when uploading an invalid file type" do
       invalid_file = fixture_file_upload(Rails.root.join("Gemfile"), "text/plain")
