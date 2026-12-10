@@ -9,7 +9,7 @@ RSpec.describe User, type: :model do
   it { should_not allow_value("user.com").for(:email) }
   it { should validate_presence_of(:password) }
 
-  describe "authentication" do 
+  describe "authentication" do
     it "authenticates with valid password" do
       user = FactoryBot.create(:user, password: "password123", password_confirmation: "password123")
 
@@ -17,5 +17,5 @@ RSpec.describe User, type: :model do
       expect(user.valid_password?("password123")).to be true
       expect(user.valid_password?("wrongpassword")).to be false
     end
-  end 
+  end
 end
