@@ -7,6 +7,7 @@ class Api::V1::RegistrationsController < Devise::RegistrationsController
   def respond_with(resource, _opts = {})
     if resource.persisted?
       render json: {
+        status: 200,
         message: "Signed up successfuly.",
         user: {
           id: resource.id,
@@ -15,6 +16,7 @@ class Api::V1::RegistrationsController < Devise::RegistrationsController
       }, status: :created
     else
       render json: {
+        status: 422,
         message: "User couldn't be created successfully.",
         errors: resource.errors.full_messages
       }, status: :unprocessable_content
