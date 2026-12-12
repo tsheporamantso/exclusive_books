@@ -1,7 +1,6 @@
 require 'rails_helper'
 
 RSpec.describe "Api::V1::Authors", type: :request do
-  
   let(:user) { FactoryBot.create(:user) }
   let(:headers) { auth_headers(user) }
 

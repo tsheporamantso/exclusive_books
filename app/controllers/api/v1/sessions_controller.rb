@@ -23,7 +23,7 @@ class Api::V1::SessionsController < Devise::SessionsController
     else
       render json: { status: 401, message: "Couldn't find an active session." }, status: :unauthorized
     end
-  
+
   rescue JWT::DecodeError
     render json: { status: 401, message: "Couldn't find an active session." }, status: :unauthorized
   end

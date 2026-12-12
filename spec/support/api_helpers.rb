@@ -6,4 +6,3 @@ module ApiHelpers
     Devise::JWT::TestHelpers.auth_headers(headers, user)
   end
 end
-

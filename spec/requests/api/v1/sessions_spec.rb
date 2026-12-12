@@ -1,7 +1,6 @@
 require 'rails_helper'
 
 RSpec.describe "Api::V1::Sessions", type: :request do
-  
   let(:login_url) { "/api/v1/login" }
   let(:logout_url) { "/api/v1/logout" }
   let!(:user) { FactoryBot.create(:user, email: 'test@example.com', password: "password123") }
@@ -9,7 +8,6 @@ RSpec.describe "Api::V1::Sessions", type: :request do
   describe "POST /api/v1/sessions" do
     context "with valid credentials" do
       it "authenticated the user and return a Bearer token" do
-        
         post login_url, params: {
           user: { email: user.email, password: "password123" }
         }, as: :json

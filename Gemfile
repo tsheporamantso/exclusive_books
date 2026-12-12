@@ -59,4 +59,3 @@ gem "rack-cors"
 
 gem "devise", ">= 5.0"
 gem "devise-jwt"
-

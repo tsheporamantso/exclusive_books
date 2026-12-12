@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe "Api::V1::Users", type: :request do
   let(:signup_url) { '/api/v1/signup' }
-  
+
   describe "POST /api/v1/signup" do
     context "with valid parameters" do
       let(:valid_params) do
@@ -16,7 +16,7 @@ RSpec.describe "Api::V1::Users", type: :request do
       end
 
       it "creates a new user and return a JWT token in the Authentication header" do
-        expect{
+        expect {
           post signup_url, params: valid_params, as: :json
         }.to change(User, :count).by(1)
           .and change { ActionMailer::Base.deliveries.count }.by(1)
@@ -31,7 +31,7 @@ RSpec.describe "Api::V1::Users", type: :request do
       end
     end
 
-    context 'with uinvalid parameters' do 
+    context 'with uinvalid parameters' do
       let(:invalid_params) do
         {
           user: {
@@ -42,7 +42,6 @@ RSpec.describe "Api::V1::Users", type: :request do
       end
 
       it "it does not create the user and returns unprocessable content" do
-        
         expect {
           post signup_url, params: invalid_params, as: :json
         }.not_to change(User, :count)

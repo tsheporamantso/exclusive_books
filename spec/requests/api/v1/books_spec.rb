@@ -1,7 +1,6 @@
 require 'rails_helper'
 
 RSpec.describe "Api::V1::Books", type: :request do
-
   let(:user) { FactoryBot.create(:user) }
   let(:headers) { auth_headers(user) }
 
@@ -143,7 +142,7 @@ RSpec.describe "Api::V1::Books", type: :request do
         book: {
           book_image: invalid_file
         }
-      } 
+      }
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.parsed_body["errors"]).to include(
