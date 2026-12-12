@@ -1,10 +1,14 @@
 require 'rails_helper'
 
 RSpec.describe "Api::V1::Authors", type: :request do
+  
+  let(:user) { FactoryBot.create(:user) }
+  let(:headers) { auth_headers(user) }
+
   describe "GET api/v1/authors" do
     it "return a success response" do
      author =  FactoryBot.create(:author)
-      get "/api/v1/authors", as: :json
+      get "/api/v1/authors", headers: headers
 
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body.size).to eq(1)
@@ -26,7 +30,7 @@ RSpec.describe "Api::V1::Authors", type: :request do
     it "should return single author" do
       author = FactoryBot.create(:author)
 
-      get "/api/v1/authors/#{author.id}"
+      get "/api/v1/authors/#{author.id}", headers: headers, as: :json
 
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body).to include("first_name" => "Tshepo")
@@ -44,7 +48,7 @@ RSpec.describe "Api::V1::Authors", type: :request do
 
      it "should create author with valid params" do
        expect {
-        post "/api/v1/authors", params: valid_params, as: :json
+        post "/api/v1/authors", params: valid_params, headers: headers, as: :json
       }.to change(Author, :count).by(1)
 
        expect(response).to have_http_status(:created)
@@ -59,7 +63,7 @@ RSpec.describe "Api::V1::Authors", type: :request do
       }
 
       expect {
-        post "/api/v1/authors", params: params, as: :json
+        post "/api/v1/authors", params: params, headers: headers, as: :json
       }.not_to change(Author, :count)
       expect(response).to have_http_status(:unprocessable_content)
      end
@@ -75,7 +79,7 @@ RSpec.describe "Api::V1::Authors", type: :request do
         }
       }
 
-      patch "/api/v1/authors/#{author.id}", params: params, as: :json
+      patch "/api/v1/authors/#{author.id}", params: params, headers: headers, as: :json
 
        expect(response).to have_http_status(:ok)
        expect(author.reload.first_name).to eq("New Name")
@@ -90,7 +94,7 @@ RSpec.describe "Api::V1::Authors", type: :request do
         }
       }
 
-      patch "/api/v1/authors/#{author.id}", params: params, as: :json
+      patch "/api/v1/authors/#{author.id}", params: params, headers: headers, as: :json
 
       expect(author.reload.last_name).to eq("Ramantso")
       expect(response).to have_http_status(:unprocessable_content)
@@ -102,7 +106,7 @@ RSpec.describe "Api::V1::Authors", type: :request do
       author = FactoryBot.create(:author)
 
      expect {
-       delete "/api/v1/authors/#{author.id}", as: :json
+       delete "/api/v1/authors/#{author.id}", headers: headers, as: :json
      }.to change(Author, :count).by (-1)
      expect(response).to have_http_status(:no_content)
     end
@@ -111,7 +115,7 @@ RSpec.describe "Api::V1::Authors", type: :request do
       author = FactoryBot.create(:author)
       author.destroy!
 
-      delete "/api/v1/authors/#{author.id}"
+      delete "/api/v1/authors/#{author.id}", headers: headers
 
       expect(response).to have_http_status(:not_found)
     end

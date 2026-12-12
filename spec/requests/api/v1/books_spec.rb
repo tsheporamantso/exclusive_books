@@ -1,11 +1,15 @@
 require 'rails_helper'
 
 RSpec.describe "Api::V1::Books", type: :request do
+
+  let(:user) { FactoryBot.create(:user) }
+  let(:headers) { auth_headers(user) }
+
   describe "GET api/v1/books" do
     it "returns a success response" do
      book = FactoryBot.create(:book)
 
-      get "/api/v1/books", as: :json
+      get "/api/v1/books", headers: headers, as: :json
 
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body.size).to eq(1)
@@ -28,7 +32,7 @@ RSpec.describe "Api::V1::Books", type: :request do
       book = FactoryBot.create(:book, category: "Biography")
       other = FactoryBot.create(:book, category: "Fantasy")
 
-      get "/api/v1/books/?category=#{book.category}"
+      get "/api/v1/books/?category=#{book.category}", headers: headers
 
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body.size).to eq(1)
@@ -45,7 +49,7 @@ RSpec.describe "Api::V1::Books", type: :request do
       FactoryBot.create(:book, category: "Biography")
       FactoryBot.create(:book, category: "Fantasy")
 
-      get "/api/v1/books", params: { sort: "asc" }
+      get "/api/v1/books", params: { sort: "asc" }, headers: headers
 
       expect(response).to have_http_status(:ok)
       categories = response.parsed_body.map { |b| b["category"] }
@@ -57,7 +61,7 @@ RSpec.describe "Api::V1::Books", type: :request do
       FactoryBot.create(:book, category: "Science Fiction")
       FactoryBot.create(:book, category: "Fantasy")
 
-      get "/api/v1/books", params: { sort:  "desc" }
+      get "/api/v1/books", params: { sort:  "desc" }, headers: headers
 
       expect(response).to have_http_status(:ok)
       categories = response.parsed_body.map { |b| b["category"] }
@@ -88,7 +92,7 @@ RSpec.describe "Api::V1::Books", type: :request do
 
     it "creates a book with an attached image and returns book_image_url" do
       expect {
-        post "/api/v1/books", params: valid_params
+        post "/api/v1/books", params: valid_params, headers: headers
       }.to change(Book, :count).by(1)
 
       expect(response).to have_http_status(:created)
@@ -102,7 +106,7 @@ RSpec.describe "Api::V1::Books", type: :request do
       params = { book: { title: "" } }
 
       expect {
-        post "/api/v1/books", params: params, as: :json
+        post "/api/v1/books", params: params, headers: headers, as: :json
       }.not_to change(Book, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
@@ -114,7 +118,8 @@ RSpec.describe "Api::V1::Books", type: :request do
     let(:new_image) { fixture_file_upload("test_cover.jpg", "image/jpeg") }
 
     it "updates the book image and returns the new book_image_url" do
-      patch "/api/v1/books/#{book.id}", params: { book: { book_image: new_image } }
+      patch "/api/v1/books/#{book.id}", params: { book: { book_image: new_image } },
+        headers: headers
 
       expect(response).to have_http_status(:ok)
       expect(book.reload.book_image).to be_attached
@@ -124,7 +129,8 @@ RSpec.describe "Api::V1::Books", type: :request do
     it "should update book when correct params are passed" do
       params = { book: { title: "Long Walk to Freedom" } }
 
-      patch "/api/v1/books/#{book.id}", params: params
+      patch "/api/v1/books/#{book.id}", params: params, headers: headers,
+        as: :json
 
       expect(response).to have_http_status(:ok)
       expect(book.reload.title).to eq("Long Walk to Freedom")
@@ -133,11 +139,11 @@ RSpec.describe "Api::V1::Books", type: :request do
     it "return 422 unprocessable content when uploading an invalid file type" do
       invalid_file = fixture_file_upload(Rails.root.join("Gemfile"), "text/plain")
 
-      patch "/api/v1/books/#{book.id}", params: {
+      patch "/api/v1/books/#{book.id}", headers: headers, params: {
         book: {
           book_image: invalid_file
         }
-      }
+      } 
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.parsed_body["errors"]).to include(
@@ -151,7 +157,7 @@ RSpec.describe "Api::V1::Books", type: :request do
       book = FactoryBot.create(:book)
 
       expect {
-        delete "/api/v1/books/#{book.id}", as: :json
+        delete "/api/v1/books/#{book.id}", headers: headers, as: :json
       }.to change(Book, :count).by(-1)
 
       expect(response).to have_http_status(:no_content)
