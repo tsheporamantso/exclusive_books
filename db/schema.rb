@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_191213) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_042357) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -65,8 +65,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_191213) do
     t.string "category", null: false
     t.bigint "author_id", null: false
     t.date "published_year", null: false
+    t.bigint "user_id"
     t.index "lower((category)::text)", name: "index_books_on_lower_category"
     t.index ["author_id"], name: "index_books_on_author_id"
+    t.index ["user_id"], name: "index_books_on_user_id"
     t.check_constraint "published_year <= CURRENT_DATE", name: "published_year_not_in_future"
   end
 
@@ -92,4 +94,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_191213) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "books", "authors"
+  add_foreign_key "books", "users"
 end
