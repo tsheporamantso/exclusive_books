@@ -1,6 +1,6 @@
 class Api::V1::BooksController < ApplicationController
   def index
-   @books = Book.includes(:author)
+    @books = current_user.books.includes(:author)
      .by_category(params[:category])
      .sort_by_category(params[:sort])
 
@@ -8,12 +8,15 @@ class Api::V1::BooksController < ApplicationController
   end
 
   def show
-    @book = Book.find(params[:id])
+    @book = current_user.books.find(params[:id])
     render json: @book.as_json(methods: :book_image_url)
+
+  rescue ActiveRecord::RecordNotFound => error
+    render json: error.message, status: :unauthorized
   end
 
   def create
-    @book = Book.new(book_params)
+    @book = current_user.books.new(book_params)
 
     if @book.save
       render json: @book.as_json(methods: :book_image_url), status: :created
@@ -23,7 +26,7 @@ class Api::V1::BooksController < ApplicationController
   end
 
   def update
-    @book = Book.find(params[:id])
+    @book = current_user.books.find(params[:id])
 
     if @book.update(book_params)
       render json: @book.as_json(methods: :book_image_url), status: :ok
@@ -33,15 +36,18 @@ class Api::V1::BooksController < ApplicationController
   end
 
   def destroy
-    @book = Book.find(params[:id])
+    @book = current_user.books.find(params[:id])
 
     @book.destroy
     head :no_content
+
+  rescue ActiveRecord::RecordNotFound => error
+    render json: error.message, status: :unauthorized
   end
 
   private
 
   def book_params
-    params.require(:book).permit(:title, :author, :price, :ratings, :synopsis, :category, :author_id, :published_year, :book_image)
+    params.require(:book).permit(:title, :author, :price, :ratings, :synopsis, :category, :author_id, :published_year, :book_image, :user_id)
   end
 end
