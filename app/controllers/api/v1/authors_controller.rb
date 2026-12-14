@@ -50,8 +50,7 @@ class Api::V1::AuthorsController < ApplicationController
       :last_name,
       :email,
       :contact_number,
-      :date_of_birth,
-      :user_id
+      :date_of_birth
     )
   end
 end
