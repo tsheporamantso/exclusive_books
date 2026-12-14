@@ -6,7 +6,7 @@ RSpec.describe "Api::V1::Authors", type: :request do
 
   describe "GET api/v1/authors" do
     it "return a success response" do
-     author =  FactoryBot.create(:author)
+     author =  FactoryBot.create(:author, user: user)
       get "/api/v1/authors", headers: headers
 
       expect(response).to have_http_status(:ok)
@@ -27,7 +27,7 @@ RSpec.describe "Api::V1::Authors", type: :request do
 
   describe "GET api/v1/authors/:id" do
     it "should return single author" do
-      author = FactoryBot.create(:author)
+      author = FactoryBot.create(:author, user: user)
 
       get "/api/v1/authors/#{author.id}", headers: headers, as: :json
 
@@ -37,7 +37,7 @@ RSpec.describe "Api::V1::Authors", type: :request do
   end
 
   describe "POST api/v1/authors" do
-    let(:author) { FactoryBot.create(:author) }
+    let(:author) { FactoryBot.create(:author, user: user) }
 
     let(:valid_params) {
       {
@@ -70,7 +70,7 @@ RSpec.describe "Api::V1::Authors", type: :request do
 
   describe "PATCH api/v1/authors/:id" do
     it "should update author with valid params" do
-      author = FactoryBot.create(:author, first_name: "Old Name")
+      author = FactoryBot.create(:author, user: user, first_name: "Old Name")
 
       params = {
         author: {
@@ -85,7 +85,7 @@ RSpec.describe "Api::V1::Authors", type: :request do
     end
 
     it "should return 422 with invalid params" do
-      author = FactoryBot.create(:author, last_name: "Ramantso")
+      author = FactoryBot.create(:author, user: user, last_name: "Ramantso")
 
       params = {
         author: {
@@ -102,7 +102,7 @@ RSpec.describe "Api::V1::Authors", type: :request do
 
   describe "DELETE api/v1/authors/:id" do
     it "should delete author" do
-      author = FactoryBot.create(:author)
+      author = FactoryBot.create(:author, user: user)
 
      expect {
        delete "/api/v1/authors/#{author.id}", headers: headers, as: :json
@@ -111,7 +111,7 @@ RSpec.describe "Api::V1::Authors", type: :request do
     end
 
     it "should return 404 with invalid author id" do
-      author = FactoryBot.create(:author)
+      author = FactoryBot.create(:author, user: user)
       author.destroy!
 
       delete "/api/v1/authors/#{author.id}", headers: headers
