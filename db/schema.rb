@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_120906) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_094232) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -50,7 +50,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_120906) do
     t.date "date_of_birth", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "user_id"
     t.index ["email"], name: "index_authors_on_email", unique: true
+    t.index ["user_id"], name: "index_authors_on_user_id"
     t.check_constraint "date_of_birth <= CURRENT_DATE", name: "dob_not_in_future"
     t.check_constraint "email::text ~* '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'::text", name: "email_format_check"
   end
@@ -94,6 +96,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_120906) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "authors", "users"
   add_foreign_key "books", "authors"
   add_foreign_key "books", "users"
 end

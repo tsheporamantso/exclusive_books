@@ -8,14 +8,7 @@ class User < ApplicationRecord
          :jwt_authenticatable, jwt_revocation_strategy: self
   
   has_many :books
-
-  ROLES = %w{admin manager}
-
-  ROLES.each do |role_name|
-    define_method "#{role_name}?" do
-      role == role_name
-    end
-  end
+  has_many :authors
 
   def jwt_payload
     super
