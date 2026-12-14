@@ -16,13 +16,18 @@ class Api::V1::BooksController < ApplicationController
   end
 
   def create
-    @book = current_user.books.new(book_params)
+    author = current_user.authors.find(book_params[:author_id])
+
+    @book = current_user.books.new(book_params.except(:author_id))
+    @book.author = author
 
     if @book.save
       render json: @book.as_json(methods: :book_image_url), status: :created
     else
       render json: { errors: @book.errors.full_messages }, status: :unprocessable_entity
     end
+  rescue ActiveRecord::RecordNotFound
+    head :not_found
   end
 
   def update
