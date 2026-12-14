@@ -7,5 +7,6 @@ FactoryBot.define do
     ratings { 5 }
     category { "Biography" }
     published_year { "2026-01-01" }
+    association :user 
   end
 end

@@ -6,7 +6,7 @@ RSpec.describe "Api::V1::Books", type: :request do
 
   describe "GET api/v1/books" do
     it "returns a success response" do
-     book = FactoryBot.create(:book)
+      book = FactoryBot.create(:book, user: user)
 
       get "/api/v1/books", headers: headers, as: :json
 
@@ -28,8 +28,8 @@ RSpec.describe "Api::V1::Books", type: :request do
     end
 
     it "should return books when filtered" do
-      book = FactoryBot.create(:book, category: "Biography")
-      other = FactoryBot.create(:book, category: "Fantasy")
+      book = FactoryBot.create(:book, user: user, category: "Biography")
+      other = FactoryBot.create(:book, user: user, category: "Fantasy")
 
       get "/api/v1/books/?category=#{book.category}", headers: headers
 
@@ -44,9 +44,9 @@ RSpec.describe "Api::V1::Books", type: :request do
     end
 
     it "returns books sorted by category ascending" do
-      FactoryBot.create(:book, category: "Science Fiction")
-      FactoryBot.create(:book, category: "Biography")
-      FactoryBot.create(:book, category: "Fantasy")
+      FactoryBot.create(:book, user: user, category: "Science Fiction")
+      FactoryBot.create(:book, user: user, category: "Biography")
+      FactoryBot.create(:book, user: user, category: "Fantasy")
 
       get "/api/v1/books", params: { sort: "asc" }, headers: headers
 
@@ -56,9 +56,9 @@ RSpec.describe "Api::V1::Books", type: :request do
     end
 
     it "returns books sorted by category descending" do
-      FactoryBot.create(:book, category: "Biography")
-      FactoryBot.create(:book, category: "Science Fiction")
-      FactoryBot.create(:book, category: "Fantasy")
+      FactoryBot.create(:book, user: user, category: "Biography")
+      FactoryBot.create(:book, user: user, category: "Science Fiction")
+      FactoryBot.create(:book, user: user, category: "Fantasy")
 
       get "/api/v1/books", params: { sort:  "desc" }, headers: headers
 
@@ -113,7 +113,7 @@ RSpec.describe "Api::V1::Books", type: :request do
   end
 
   describe "PATCH api/v1/books/:id" do
-    let(:book) { FactoryBot. create(:book) }
+    let(:book) { FactoryBot. create(:book, user: user) }
     let(:new_image) { fixture_file_upload("test_cover.jpg", "image/jpeg") }
 
     it "updates the book image and returns the new book_image_url" do
@@ -153,7 +153,7 @@ RSpec.describe "Api::V1::Books", type: :request do
 
   describe "DELETE api/v1/books/:id" do
     it "should delete book" do
-      book = FactoryBot.create(:book)
+      book = FactoryBot.create(:book, user: user)
 
       expect {
         delete "/api/v1/books/#{book.id}", headers: headers, as: :json
