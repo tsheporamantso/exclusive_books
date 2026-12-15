@@ -39,6 +39,8 @@ class Api::V1::BooksController < ApplicationController
     else
       render json: { errors: @book.errors.full_messages }, status: :unprocessable_content
     end
+  rescue ActiveRecord::RecordNotFound => error
+    render json: error.message, status: :unauthorized
   end
 
   def destroy
