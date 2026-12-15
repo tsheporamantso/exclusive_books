@@ -177,4 +177,62 @@ RSpec.describe "Api::V1::Books", type: :request do
       expect(response).to have_http_status(:no_content)
     end
   end
+
+  describe "cross-user authorization" do
+    let(:other_user) { FactoryBot.create(:user) }
+    let!(:my_book) { FactoryBot.create(:book, user: user) }
+    let!(:other_book) { FactoryBot.create(:book, user: other_user, title: "Not Yours") }
+
+    it "does not list other user's book" do
+      get "/api/v1/books", headers: headers
+
+      ids = response.parsed_body.map { |b| b["id"] }
+      expect(response).to have_http_status(:ok)
+      expect(ids).to contain_exactly(my_book.id)
+      expect(ids).not_to include(other_book.id)
+    end
+
+    it "does not show other user's book" do
+      get "/api/v1/books/#{other_book.id}", headers: headers
+
+      expect(response).to have_http_status(:not_found)
+      expect(response.body).not_to include("Not Yours")
+    end
+
+    it "does not update another users's book" do
+      patch "/api/v1/books/#{other_book.id}",
+        params: {
+          book: {
+            title: "Hacked"
+          }
+        }, headers: headers, as: :json
+
+        expect(response).to have_http_status(:not_found)
+        expect(other_book.reload.title).to eq("Not Yours")
+    end
+
+    it "does not let me reassign my book to another user's author" do
+      other_author = FactoryBot.create(:author, user: other_user)
+
+      patch "/api/v1/books/#{my_book.id}",
+        params: { 
+          book: {
+            author_id: other_book.id
+          }
+        }, headers: headers, as: :json
+        
+        expect(response).to have_http_status(:not_found)
+        expect(my_book.reload.author_id).not_to eq(other_author.id)
+    end
+
+    it "does not delete other user's book" do
+      expect{
+        delete "/api/v1/books/#{other_book.id}",
+        headers: headers, as: :json
+      }.not_to change(Book, :count)
+
+      expect(response).to have_http_status(:not_found)
+      expect(Book.exists?(other_book.id)).to be(true)
+    end
+  end
 end
