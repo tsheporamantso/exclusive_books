@@ -119,4 +119,49 @@ RSpec.describe "Api::V1::Authors", type: :request do
       expect(response).to have_http_status(:not_found)
     end
   end
+
+  describe "cross-user authorization" do
+    let(:other_user) { FactoryBot.create(:user) }
+    let!(:my_author) { FactoryBot.create(:author, user: user) }
+    let!(:other_author) do
+      FactoryBot.create(:author,
+                        user: other_user,
+                        first_name: "NotYours",
+                        email: "other.author@example.com"
+                       )
+    end
+
+    it "does not list other user's authors" do
+      get "/api/v1/authors", headers: headers
+
+      ids = response.parsed_body.map { |a| a["id"] }
+      expect(response).to have_http_status(:ok)
+      expect(ids).to contain_exactly(my_author.id)
+      expect(ids).not_to include(other_author.id)
+    end
+
+    it "does not show another user's author" do
+      get "/api/v1/authors/#{other_author.id}", headers: headers, as: :json
+
+      expect(response).to have_http_status(:not_found)
+      expect(response.body).not_to include("NotYours")
+    end
+
+    it "does not update another user's author" do
+      patch "/api/v1/authors/#{other_author.id}",
+        params: { author: { first_name: "Hacked" } }, headers: headers, as: :json
+
+        expect(response).to have_http_status(:not_found)
+        expect(other_author.reload.first_name).to eq("NotYours")
+    end
+
+    it "does not delete another user's author" do
+      expect {
+        delete "/api/v1/authors/#{other_author.id}", headers: headers, as: :json
+      }.not_to change(Author, :count)
+
+      expect(response).to have_http_status(:not_found)
+      expect(Author.exists?(other_author.id)).to be(true)
+    end
+  end
 end

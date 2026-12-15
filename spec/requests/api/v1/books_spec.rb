@@ -215,18 +215,18 @@ RSpec.describe "Api::V1::Books", type: :request do
       other_author = FactoryBot.create(:author, user: other_user)
 
       patch "/api/v1/books/#{my_book.id}",
-        params: { 
+        params: {
           book: {
             author_id: other_book.id
           }
         }, headers: headers, as: :json
-        
+
         expect(response).to have_http_status(:not_found)
         expect(my_book.reload.author_id).not_to eq(other_author.id)
     end
 
     it "does not delete other user's book" do
-      expect{
+      expect {
         delete "/api/v1/books/#{other_book.id}",
         headers: headers, as: :json
       }.not_to change(Book, :count)

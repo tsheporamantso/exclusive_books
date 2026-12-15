@@ -1,5 +1,5 @@
 class Api::V1::BooksController < ApplicationController
-  before_action :set_book, only: [:show, :update, :destroy]
+  before_action :set_book, only: [ :show, :update, :destroy ]
 
   def index
     @books = current_user.books.includes(:author)
@@ -33,7 +33,6 @@ class Api::V1::BooksController < ApplicationController
   end
 
   def update
-  
     if book_params[:author_id].present?
       @book.author = current_user.authors.find(book_params[:author_id])
     end
@@ -49,7 +48,6 @@ class Api::V1::BooksController < ApplicationController
   end
 
   def destroy
-
     @book.destroy
     head :no_content
 
@@ -59,7 +57,7 @@ class Api::V1::BooksController < ApplicationController
 
   private
 
-  def set_book 
+  def set_book
     @book = current_user.books.find(params[:id])
   end
 
