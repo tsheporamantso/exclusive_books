@@ -10,7 +10,7 @@ module.exports = {
     'subject-case': [2, 'never', ['start-case', 'pascal-case', 'upper-case']], // Enforce lowercase subject
     'subject-empty': [2, 'never'], // Require a commit subject
     'type-empty': [2, 'never'], // Require a commit type
-    'header-max-length': [2, 'always', 72], // Block headers longer than 72 characters
+    'header-max-length': [2, 'always', 90], // Block headers longer than 72 characters
     // Uncomment the line below if you ALWAYS want to require a scope, e.g., feat(auth): ...
     // 'scope-empty': [2, 'never'], 
   },

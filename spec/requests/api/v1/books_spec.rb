@@ -71,7 +71,7 @@ RSpec.describe "Api::V1::Books", type: :request do
   describe "POST api/v1/books" do
     let(:image_file) { fixture_file_upload("test_cover.jpg", "image/jpeg") }
 
-    let(:author) { FactoryBot.create(:author) }
+    let(:author) { FactoryBot.create(:author, user: user) }
 
     let(:valid_params) {
       {
@@ -109,6 +109,21 @@ RSpec.describe "Api::V1::Books", type: :request do
       }.not_to change(Book, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
+    end
+
+    context "when the author belongs to another user" do
+      let(:another_user) { FactoryBot.create(:user) }
+      let(:author) { FactoryBot.create(:author, user: another_user) }
+
+      it "does not create a book" do
+        expect {
+          post api_v1_books_path,
+            params: valid_params.deep_merge(book: { author_id: author.id }),
+            headers: headers
+        }.not_to change(Book, :count)
+
+        expect(response).to have_http_status(:not_found)
+      end
     end
   end
 

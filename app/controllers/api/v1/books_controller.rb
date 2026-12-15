@@ -16,7 +16,8 @@ class Api::V1::BooksController < ApplicationController
   end
 
   def create
-    author = current_user.authors.find(book_params[:author_id])
+    author_id = book_params[:author_id]
+    author = current_user.authors.find(author_id) if author_id.present?
 
     @book = current_user.books.new(book_params.except(:author_id))
     @book.author = author
@@ -24,7 +25,7 @@ class Api::V1::BooksController < ApplicationController
     if @book.save
       render json: @book.as_json(methods: :book_image_url), status: :created
     else
-      render json: { errors: @book.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: @book.errors.full_messages }, status: :unprocessable_content
     end
   rescue ActiveRecord::RecordNotFound
     head :not_found
@@ -36,7 +37,7 @@ class Api::V1::BooksController < ApplicationController
     if @book.update(book_params)
       render json: @book.as_json(methods: :book_image_url), status: :ok
     else
-      render json: { errors: @book.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: @book.errors.full_messages }, status: :unprocessable_content
     end
   end
 
