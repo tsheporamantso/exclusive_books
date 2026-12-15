@@ -11,8 +11,8 @@ class Api::V1::BooksController < ApplicationController
     @book = current_user.books.find(params[:id])
     render json: @book.as_json(methods: :book_image_url)
 
-  rescue ActiveRecord::RecordNotFound => error
-    render json: error.message, status: :unauthorized
+  rescue ActiveRecord::RecordNotFound 
+    head :not_found
   end
 
   def create
@@ -32,15 +32,19 @@ class Api::V1::BooksController < ApplicationController
   end
 
   def update
-    @book = current_user.books.find(params[:id])
+    author_id = book_params[:author_id]
+    author = current_user.authors.find(author_id) if author_id.present?
+
+    @book = current_user.books.find(book_params.except(:author_id))
+    @book.author = author
 
     if @book.update(book_params)
       render json: @book.as_json(methods: :book_image_url), status: :ok
     else
       render json: { errors: @book.errors.full_messages }, status: :unprocessable_content
     end
-  rescue ActiveRecord::RecordNotFound => error
-    render json: error.message, status: :unauthorized
+  rescue ActiveRecord::RecordNotFound
+    head :not_found
   end
 
   def destroy
@@ -49,8 +53,8 @@ class Api::V1::BooksController < ApplicationController
     @book.destroy
     head :no_content
 
-  rescue ActiveRecord::RecordNotFound => error
-    render json: error.message, status: :unauthorized
+  rescue ActiveRecord::RecordNotFound 
+    head :not_found   
   end
 
   private
