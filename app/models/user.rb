@@ -10,7 +10,16 @@ class User < ApplicationRecord
   has_many :books
   has_many :authors
 
+  ROLES = %w{admin}
+
+  ROLES.each do |role_name| 
+    define_method "#{role_name}?" do
+      role == role_name
+    end
+  end
+
   def jwt_payload
     super
   end
+
 end
