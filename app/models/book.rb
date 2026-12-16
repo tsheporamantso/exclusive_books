@@ -5,6 +5,8 @@ class Book < ApplicationRecord
 
   belongs_to :author
 
+  belongs_to :user
+
   include Validatable
 
   scope :by_category, ->(category) {

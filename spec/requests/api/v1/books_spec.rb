@@ -6,7 +6,7 @@ RSpec.describe "Api::V1::Books", type: :request do
 
   describe "GET api/v1/books" do
     it "returns a success response" do
-     book = FactoryBot.create(:book)
+      book = FactoryBot.create(:book, user: user)
 
       get "/api/v1/books", headers: headers, as: :json
 
@@ -28,8 +28,8 @@ RSpec.describe "Api::V1::Books", type: :request do
     end
 
     it "should return books when filtered" do
-      book = FactoryBot.create(:book, category: "Biography")
-      other = FactoryBot.create(:book, category: "Fantasy")
+      book = FactoryBot.create(:book, user: user, category: "Biography")
+      other = FactoryBot.create(:book, user: user, category: "Fantasy")
 
       get "/api/v1/books/?category=#{book.category}", headers: headers
 
@@ -44,9 +44,9 @@ RSpec.describe "Api::V1::Books", type: :request do
     end
 
     it "returns books sorted by category ascending" do
-      FactoryBot.create(:book, category: "Science Fiction")
-      FactoryBot.create(:book, category: "Biography")
-      FactoryBot.create(:book, category: "Fantasy")
+      FactoryBot.create(:book, user: user, category: "Science Fiction")
+      FactoryBot.create(:book, user: user, category: "Biography")
+      FactoryBot.create(:book, user: user, category: "Fantasy")
 
       get "/api/v1/books", params: { sort: "asc" }, headers: headers
 
@@ -56,9 +56,9 @@ RSpec.describe "Api::V1::Books", type: :request do
     end
 
     it "returns books sorted by category descending" do
-      FactoryBot.create(:book, category: "Biography")
-      FactoryBot.create(:book, category: "Science Fiction")
-      FactoryBot.create(:book, category: "Fantasy")
+      FactoryBot.create(:book, user: user, category: "Biography")
+      FactoryBot.create(:book, user: user, category: "Science Fiction")
+      FactoryBot.create(:book, user: user, category: "Fantasy")
 
       get "/api/v1/books", params: { sort:  "desc" }, headers: headers
 
@@ -71,7 +71,7 @@ RSpec.describe "Api::V1::Books", type: :request do
   describe "POST api/v1/books" do
     let(:image_file) { fixture_file_upload("test_cover.jpg", "image/jpeg") }
 
-    let(:author) { FactoryBot.create(:author) }
+    let(:author) { FactoryBot.create(:author, user: user) }
 
     let(:valid_params) {
       {
@@ -110,10 +110,25 @@ RSpec.describe "Api::V1::Books", type: :request do
 
       expect(response).to have_http_status(:unprocessable_content)
     end
+
+    context "when the author belongs to another user" do
+      let(:another_user) { FactoryBot.create(:user) }
+      let(:author) { FactoryBot.create(:author, user: another_user) }
+
+      it "does not create a book" do
+        expect {
+          post api_v1_books_path,
+            params: valid_params.deep_merge(book: { author_id: author.id }),
+            headers: headers
+        }.not_to change(Book, :count)
+
+        expect(response).to have_http_status(:not_found)
+      end
+    end
   end
 
   describe "PATCH api/v1/books/:id" do
-    let(:book) { FactoryBot. create(:book) }
+    let(:book) { FactoryBot. create(:book, user: user) }
     let(:new_image) { fixture_file_upload("test_cover.jpg", "image/jpeg") }
 
     it "updates the book image and returns the new book_image_url" do
@@ -153,13 +168,71 @@ RSpec.describe "Api::V1::Books", type: :request do
 
   describe "DELETE api/v1/books/:id" do
     it "should delete book" do
-      book = FactoryBot.create(:book)
+      book = FactoryBot.create(:book, user: user)
 
       expect {
         delete "/api/v1/books/#{book.id}", headers: headers, as: :json
       }.to change(Book, :count).by(-1)
 
       expect(response).to have_http_status(:no_content)
+    end
+  end
+
+  describe "cross-user authorization" do
+    let(:other_user) { FactoryBot.create(:user) }
+    let!(:my_book) { FactoryBot.create(:book, user: user) }
+    let!(:other_book) { FactoryBot.create(:book, user: other_user, title: "Not Yours") }
+
+    it "does not list other user's book" do
+      get "/api/v1/books", headers: headers
+
+      ids = response.parsed_body.map { |b| b["id"] }
+      expect(response).to have_http_status(:ok)
+      expect(ids).to contain_exactly(my_book.id)
+      expect(ids).not_to include(other_book.id)
+    end
+
+    it "does not show other user's book" do
+      get "/api/v1/books/#{other_book.id}", headers: headers
+
+      expect(response).to have_http_status(:not_found)
+      expect(response.body).not_to include("Not Yours")
+    end
+
+    it "does not update another users's book" do
+      patch "/api/v1/books/#{other_book.id}",
+        params: {
+          book: {
+            title: "Hacked"
+          }
+        }, headers: headers, as: :json
+
+        expect(response).to have_http_status(:not_found)
+        expect(other_book.reload.title).to eq("Not Yours")
+    end
+
+    it "does not let me reassign my book to another user's author" do
+      other_author = FactoryBot.create(:author, user: other_user)
+
+      patch "/api/v1/books/#{my_book.id}",
+        params: {
+          book: {
+            author_id: other_author.id
+          }
+        }, headers: headers, as: :json
+
+        expect(response).to have_http_status(:not_found)
+        expect(my_book.reload.author_id).not_to eq(other_author.id)
+    end
+
+    it "does not delete other user's book" do
+      expect {
+        delete "/api/v1/books/#{other_book.id}",
+        headers: headers, as: :json
+      }.not_to change(Book, :count)
+
+      expect(response).to have_http_status(:not_found)
+      expect(Book.exists?(other_book.id)).to be(true)
     end
   end
 end

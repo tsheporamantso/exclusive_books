@@ -1,16 +1,16 @@
 class Api::V1::AuthorsController < ApplicationController
   def index
-    authors = Author.all
+    authors = current_user.authors
     render json: authors
   end
 
   def show
-    author = Author.find(params[:id])
+    author = current_user.authors.find(params[:id])
     render json: author
   end
 
   def create
-    author = Author.new(author_params)
+    author = current_user.authors.new(author_params)
 
     if author.save
       render json: author, status: :created
@@ -21,7 +21,7 @@ class Api::V1::AuthorsController < ApplicationController
   end
 
   def update
-    author = Author.find(params[:id])
+    author = current_user.authors.find(params[:id])
 
     if author.update(author_params)
       render json: author, status: :ok
@@ -32,7 +32,7 @@ class Api::V1::AuthorsController < ApplicationController
   end
 
   def destroy
-    author = Author.find(params[:id])
+    author = current_user.authors.find(params[:id])
 
     if author.destroy
       head :no_content
