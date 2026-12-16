@@ -217,7 +217,7 @@ RSpec.describe "Api::V1::Books", type: :request do
       patch "/api/v1/books/#{my_book.id}",
         params: {
           book: {
-            author_id: other_book.id
+            author_id: other_author.id
           }
         }, headers: headers, as: :json
 
