@@ -2,7 +2,7 @@ class Api::V1::BooksController < ApplicationController
   before_action :set_book, only: [ :show, :update, :destroy ]
 
   def index
-    @books = current_user.books.includes(:author)
+    @books = Book.includes(:author)
      .by_category(params[:category])
      .sort_by_category(params[:sort])
 

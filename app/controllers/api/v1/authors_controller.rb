@@ -1,11 +1,12 @@
 class Api::V1::AuthorsController < ApplicationController
+
   def index
-    authors = current_user.authors
+    authors = Author.all
     render json: authors
   end
 
   def show
-    author = current_user.authors.find(params[:id])
+    author = Author.find(params[:id])
     render json: author
   end
 
