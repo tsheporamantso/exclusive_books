@@ -1,8 +1,9 @@
 class Api::V1::BooksController < ApplicationController
+  load_and_authorize_resource
   before_action :set_book, only: [ :show, :update, :destroy ]
 
   def index
-    @books = Book.includes(:author)
+    @books = current_user.books.includes(:author)
      .by_category(params[:category])
      .sort_by_category(params[:sort])
 

@@ -4,5 +4,10 @@ FactoryBot.define do
     password { "password123" }
     password_confirmation { "password123" }
     confirmed_at { Time.current }
+    role { "general_user" }
+
+    trait :admin do
+      role { "admin" }
+    end
   end
 end
