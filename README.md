@@ -1,43 +1,247 @@
-# README
+# Exclusive Books
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+A monorepo containing the Exclusive Books platform, currently featuring a versioned RESTful API built with Ruby on Rails for managing a catalogue of books and their authors.
 
-Things you may want to cover:
+The project is being developed incrementally, with an emphasis on conventional Rails patterns, data integrity, automated testing, and maintainable development workflows.
 
-* Ruby version
+## Repository structure
 
-* System dependencies
+```text
+exclusive_books/
+├── backend/          # Ruby on Rails API
+├── frontend/         # React application (planned)
+├── docs/             # Project documentation
+├── .github/          # GitHub Actions and repository workflows
+├── .gitignore
+├── compose.yaml      # Shared Docker Compose infrastructure
+├── AGENTS.md         # Development instructions
+└── README.md
+```
 
-* Configuration
+## Backend tech stack
 
-* Database creation
+- **Ruby:** 3.3.14
+- **Ruby on Rails:** 8.1.4.1 (API-only)
+- **Database:** PostgreSQL 17
+- **Testing:** RSpec Rails, FactoryBot, and Shoulda Matchers
+- **Code quality:** RuboCop (Rails Omakase)
+- **Security analysis:** Brakeman and Bundler Audit
+- **Local infrastructure:** Docker Compose
+- **Git hooks:** Husky and Commitlint (Conventional Commits)
 
-* Database initialization
+## Features
 
-* How to run the test suite
+### Books
 
-* Services (job queues, cache servers, search engines, etc.)
+- Create, list, retrieve, update, and delete books.
+- Associate each book with an author.
+- Validate book attributes:
+  - Title and category must be between 5 and 50 characters.
+  - Synopsis must be between 5 and 2,000 characters.
+  - Price must be greater than zero.
+  - Rating must be between 0 and 5.
+  - Published date is required and cannot be in the future.
 
-* Deployment instructions
+### Authors
 
-## Local development
+- Create, list, retrieve, update, and delete authors.
+- Associate authors with their books through a one-to-many relationship.
+- Validate author names and date of birth.
+- Support optional email addresses with format and uniqueness validation.
+- Normalize email addresses by trimming whitespace and converting them to lowercase.
+- Deleting an author also deletes their associated books.
 
-Copy the local PostgreSQL placeholders before running setup:
+### API and data integrity
 
-```sh
-cp .env.example .env
-docker compose up -d db
+- Versioned JSON API under the `/api/v1` namespace.
+- Appropriate HTTP response codes for successful creation, retrieval, updates, deletion, and validation failures.
+- Validation errors returned as JSON.
+- PostgreSQL database constraints for key data-integrity rules.
+- Rails health-check endpoint at `/up`.
+
+## API endpoints
+
+All API endpoints accept and return JSON.
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | `/api/v1/books` | List books |
+| GET | `/api/v1/books/:id` | Retrieve a book |
+| POST | `/api/v1/books` | Create a book |
+| PATCH / PUT | `/api/v1/books/:id` | Update a book |
+| DELETE | `/api/v1/books/:id` | Delete a book |
+| GET | `/api/v1/authors` | List authors |
+| GET | `/api/v1/authors/:id` | Retrieve an author |
+| POST | `/api/v1/authors` | Create an author |
+| PATCH / PUT | `/api/v1/authors/:id` | Update an author |
+| DELETE | `/api/v1/authors/:id` | Delete an author |
+
+The Rails health-check endpoint is available at `GET /up`.
+
+### Example: create an author
+
+```bash
+curl -X POST http://localhost:3000/api/v1/authors \
+  -H "Content-Type: application/json" \
+  -d '{
+    "author": {
+      "first_name": "Chinua",
+      "last_name": "Achebe",
+      "email": "chinua@example.com",
+      "contact_number": "0123456789",
+      "date_of_birth": "1930-11-16"
+    }
+  }'
+```
+
+### Example: create a book
+
+Use the ID of an existing author for `author_id`.
+
+```bash
+curl -X POST http://localhost:3000/api/v1/books \
+  -H "Content-Type: application/json" \
+  -d '{
+    "book": {
+      "title": "Things Fall Apart",
+      "category": "Fiction",
+      "synopsis": "A novel by Chinua Achebe.",
+      "ratings": 4.5,
+      "price": 199.99,
+      "published_year": "1958-01-01",
+      "author_id": 1
+    }
+  }'
+```
+
+### Response conventions
+
+- Successful resource creation returns **201 Created**.
+- Successful retrieval and update return **200 OK**.
+- Successful deletion returns **204 No Content**.
+- Validation failures return **422 Unprocessable Content**, with an `errors` array in the JSON response.
+- Requests for records that do not exist return **404 Not Found**.
+
+## Getting started
+
+### Prerequisites
+
+- Ruby 3.3.14
+- Bundler
+- PostgreSQL 17 (or use the provided Docker Compose service)
+- Docker Engine and Docker Compose
+- Node.js and npm (for Git commit hooks)
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/tsheporamantso/exclusive_books.git
+cd exclusive_books
+```
+
+### 2. Configure environment variables
+
+The backend environment file is located inside `backend/`.
+
+```bash
+cp backend/.env.example backend/.env
+```
+
+Update the environment variables if your local configuration differs.
+
+**Do not use example credentials in production or commit your local `.env` file.**
+
+### 3. Start PostgreSQL
+
+From the repository root:
+
+```bash
+docker compose --env-file backend/.env up -d db
+```
+
+This starts the PostgreSQL 17 database container defined in the root `compose.yaml`.
+
+### 4. Install dependencies and prepare the database
+
+Change into the backend directory:
+
+```bash
+cd backend
 bin/setup
 ```
 
-The example values are for local development only. `.env` is ignored by Git; do
-not put production credentials in `.env.example`.
+To prepare the environment without starting the server:
 
-## Commit messages
+```bash
+bin/setup --skip-server
+```
 
-Install the Node development dependencies with `npm install`. Husky then checks
-each commit message against the Conventional Commits format using Commitlint.
-For example: `feat: add book search` or `fix(auth): handle expired sessions`.
+The API is available at `http://localhost:3000` when the Rails server is running.
 
-* ...
+## Running the test suite
+
+Run commands from `backend/`.
+
+Run the complete suite:
+
+```bash
+bundle exec rspec
+```
+
+Run an individual spec file:
+
+```bash
+bundle exec rspec spec/models/book_spec.rb
+```
+
+```bash
+bundle exec rspec spec/requests/api/v1/authors_spec.rb
+```
+
+## Code quality and security checks
+
+Run RuboCop:
+
+```bash
+bin/rubocop
+```
+
+Run the security checks:
+
+```bash
+bin/brakeman --no-pager
+bin/bundler-audit
+```
+
+GitHub Actions runs the configured security scans and lint checks on pull requests and pushes to the `main` and `dev` branches.
+
+## Commit conventions
+
+This repository uses Conventional Commits, enforced locally with Husky and Commitlint.
+
+Install the Node development dependencies from the backend directory:
+
+```bash
+npm install
+```
+
+Examples of valid commit messages:
+
+```text
+feat: add book search
+fix(auth): handle expired sessions
+docs: update project readme
+test: add author request specs
+```
+
+Commit messages must use an allowed type, a lowercase subject, and a maximum header length of 72 characters.
+
+## Project status
+
+The current implementation covers book and author CRUD operations, their model validations and associations, and corresponding automated specifications.
+
+Authentication, authorization, book image uploads, and additional catalogue capabilities are part of the ongoing development work.
+
+## License
+
+No license has been specified for this project yet.
