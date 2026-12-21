@@ -1,9 +1,12 @@
 class Api::V1::BooksController < ApplicationController
   load_and_authorize_resource
-  before_action :set_book, only: [ :show, :update, :destroy ]
+
+  rescue_from CanCan::AccessDenied do
+    head :not_found
+  end
 
   def index
-    @books = current_user.books.includes(:author)
+    @books = Book.accessible_by(current_ability).includes(:author)
      .by_category(params[:category])
      .sort_by_category(params[:sort])
 
@@ -19,7 +22,7 @@ class Api::V1::BooksController < ApplicationController
 
   def create
     author_id = book_params[:author_id]
-    author = current_user.authors.find(author_id) if author_id.present?
+    author = find_author(author_id) if author_id.present?
 
     @book = current_user.books.new(book_params.except(:author_id))
     @book.author = author
@@ -35,7 +38,7 @@ class Api::V1::BooksController < ApplicationController
 
   def update
     if book_params[:author_id].present?
-      @book.author = current_user.authors.find(book_params[:author_id])
+      @book.author = find_author(book_params[:author_id])
     end
 
     if @book.update(book_params.except(:author_id))
@@ -58,11 +61,15 @@ class Api::V1::BooksController < ApplicationController
 
   private
 
-  def set_book
-    @book = current_user.books.find(params[:id])
-  end
-
   def book_params
     params.require(:book).permit(:title, :author, :price, :ratings, :synopsis, :category, :author_id, :published_year, :book_image)
+  end
+
+  def find_author(author_id)
+    if current_user.admin?
+      Author.find(author_id)
+    else
+      current_user.authors.find(author_id)
+    end
   end
 end

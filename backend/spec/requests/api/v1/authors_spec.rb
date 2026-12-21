@@ -177,7 +177,7 @@ RSpec.describe "Api::V1::Authors", type: :request do
 
       expect(response).to have_http_status(:forbidden)
     end
-   
+
     it "allows an admin to update another user's author" do
       patch "/api/v1/authors/#{other_author.id}",
         headers: admin_headers,
