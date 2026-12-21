@@ -21,8 +21,6 @@ class Api::V1::AuthorsController < ApplicationController
   end
 
   def update
-    author = Author.accessible_by(current_ability).find(params[:id])
-    
     if @author.update(author_params)
       render json: @author, status: :ok
     else

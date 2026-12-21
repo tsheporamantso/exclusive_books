@@ -123,7 +123,8 @@ RSpec.describe "Api::V1::Authors", type: :request do
 
   describe "cross-user authorization" do
     let(:admin_user) { FactoryBot.create(:user, role: 'admin') }
-    let(:headers) { auth_headers(admin_user) }
+    let(:user) { FactoryBot.create(:user, role: "general_user") }
+    let(:admin_headers) { auth_headers(admin_user) }
     let(:other_user) { FactoryBot.create(:user) }
     let!(:my_author) { FactoryBot.create(:author, user: user) }
     let!(:other_author) do
