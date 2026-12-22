@@ -30,8 +30,6 @@ class Api::V1::AuthorsController < ApplicationController
   end
 
   def destroy
-    author = Author.accessible_by(current_ability).find(params[:id])
-
     if @author.destroy
       head :no_content
     else

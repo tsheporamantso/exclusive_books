@@ -7,7 +7,7 @@ class Ability
     if user.admin?
       can :manage, :all
     elsif user.general_user?
-      can :read, Book, user_id: user.id
+      can :read, Book
       can :read, Author
     end
   end

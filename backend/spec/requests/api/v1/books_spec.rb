@@ -27,6 +27,18 @@ RSpec.describe "Api::V1::Books", type: :request do
       )
     end
 
+    it "return unauthorized response without token" do
+      get "/api/v1/books", headers: {
+        "Accept" => "application/json",
+        "Content-Type" => "application/json"
+      }
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(response.headers["Authorization"]).to be_nil
+      expect(response.body).to include("You need to sign in or sign up before continuing.")
+    end
+
+
     it "should return books when filtered" do
       book = FactoryBot.create(:book, user: user, category: "Biography")
       other = FactoryBot.create(:book, user: user, category: "Fantasy")
@@ -142,7 +154,7 @@ end
             headers: headers
         }.not_to change(Book, :count)
 
-        expect(response).to have_http_status(:not_found)
+        expect(response).to have_http_status(:forbidden)
       end
     end
   end
@@ -205,13 +217,12 @@ end
     let!(:my_book) { FactoryBot.create(:book, user: user) }
     let!(:other_book) { FactoryBot.create(:book, user: other_user, title: "Not Yours") }
 
-    it "does not list other user's book" do
+    it "does list other user's book" do
       get "/api/v1/books", headers: headers
 
       ids = response.parsed_body.map { |b| b["id"] }
       expect(response).to have_http_status(:ok)
-      expect(ids).to contain_exactly(my_book.id)
-      expect(ids).not_to include(other_book.id)
+      expect(ids).to include(other_book.id)
     end
 
     it "does not allow a general user to update their own book" do
@@ -220,15 +231,15 @@ end
         headers: headers,
         as: :json
 
-      expect(response).to have_http_status(:not_found)
+      expect(response).to have_http_status(:forbidden)
       expect(my_book.reload.title).not_to eq("Updated title")
     end
 
-    it "does not show other user's book" do
+    it "does show other user's book" do
       get "/api/v1/books/#{other_book.id}", headers: headers
 
-      expect(response).to have_http_status(:not_found)
-      expect(response.body).not_to include("Not Yours")
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Not Yours")
     end
 
     it "does not update another users's book" do
@@ -239,7 +250,7 @@ end
           }
         }, headers: headers, as: :json
 
-        expect(response).to have_http_status(:not_found)
+        expect(response).to have_http_status(:forbidden)
         expect(other_book.reload.title).to eq("Not Yours")
     end
 
@@ -253,7 +264,7 @@ end
           }
         }, headers: headers, as: :json
 
-        expect(response).to have_http_status(:not_found)
+        expect(response).to have_http_status(:forbidden)
         expect(my_book.reload.author_id).not_to eq(other_author.id)
     end
 
@@ -263,7 +274,7 @@ end
         headers: headers, as: :json
       }.not_to change(Book, :count)
 
-      expect(response).to have_http_status(:not_found)
+      expect(response).to have_http_status(:forbidden)
       expect(Book.exists?(other_book.id)).to be(true)
     end
   end

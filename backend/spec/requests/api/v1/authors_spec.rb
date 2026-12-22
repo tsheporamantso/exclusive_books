@@ -23,6 +23,17 @@ RSpec.describe "Api::V1::Authors", type: :request do
         )
       )
     end
+
+    it "return unauthorized response without token" do
+      get "/api/v1/authors", headers: {
+        "Accept" => "application/json",
+        "Content-Type" => "application/json"
+      }
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(response.headers["Authorization"]).to be_nil
+      expect(response.body).to include("You need to sign in or sign up before continuing.")
+    end
   end
 
   describe "GET api/v1/authors/:id" do

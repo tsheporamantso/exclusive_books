@@ -1,10 +1,6 @@
 class Api::V1::BooksController < ApplicationController
   load_and_authorize_resource
 
-  rescue_from CanCan::AccessDenied do
-    head :not_found
-  end
-
   def index
     @books = Book.accessible_by(current_ability).includes(:author)
      .by_category(params[:category])
