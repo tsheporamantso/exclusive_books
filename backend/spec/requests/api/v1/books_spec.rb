@@ -27,6 +27,18 @@ RSpec.describe "Api::V1::Books", type: :request do
       )
     end
 
+    it "return unauthorized response without token" do
+      get "/api/v1/books", headers: {
+        "Accept" => "application/json",
+        "Content-Type" => "application/json"
+      }
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(response.headers["Authorization"]).to be_nil
+      expect(response.body).to include("You need to sign in or sign up before continuing.")
+    end
+
+
     it "should return books when filtered" do
       book = FactoryBot.create(:book, user: user, category: "Biography")
       other = FactoryBot.create(:book, user: user, category: "Fantasy")
