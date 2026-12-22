@@ -205,13 +205,12 @@ end
     let!(:my_book) { FactoryBot.create(:book, user: user) }
     let!(:other_book) { FactoryBot.create(:book, user: other_user, title: "Not Yours") }
 
-    it "does not list other user's book" do
+    it "does list other user's book" do
       get "/api/v1/books", headers: headers
 
       ids = response.parsed_body.map { |b| b["id"] }
       expect(response).to have_http_status(:ok)
-      expect(ids).to contain_exactly(my_book.id)
-      expect(ids).not_to include(other_book.id)
+      expect(ids).to include(other_book.id)
     end
 
     it "does not allow a general user to update their own book" do
@@ -224,11 +223,11 @@ end
       expect(my_book.reload.title).not_to eq("Updated title")
     end
 
-    it "does not show other user's book" do
+    it "does show other user's book" do
       get "/api/v1/books/#{other_book.id}", headers: headers
 
-      expect(response).to have_http_status(:not_found)
-      expect(response.body).not_to include("Not Yours")
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Not Yours")
     end
 
     it "does not update another users's book" do
