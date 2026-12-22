@@ -69,6 +69,25 @@ RSpec.describe "Api::V1::Books", type: :request do
   end
 
   describe "POST api/v1/books" do
+    let(:user) { FactoryBot.create(:user, :admin) }
+    context "when an admin creates a book using another user's author" do
+      let(:user) { FactoryBot.create(:user, role: "general_user") }
+      let(:admin_user) { FactoryBot.create(:user, role: "admin") }
+      let(:admin_headers) { auth_headers(admin_user) }
+      let(:another_user) { FactoryBot.create(:user) }
+      let(:author) { FactoryBot.create(:author, user: another_user) }
+
+    it "creates a book successfully" do
+      expect {
+        post "/api/v1/books",
+          params: valid_params,
+          headers: admin_headers
+      }.to change(Book, :count).by(1)
+
+      expect(response).to have_http_status(:created)
+      expect(Book.last.author_id).to eq(author.id)
+    end
+end
     let(:image_file) { fixture_file_upload("test_cover.jpg", "image/jpeg") }
 
     let(:author) { FactoryBot.create(:author, user: user) }
@@ -112,6 +131,7 @@ RSpec.describe "Api::V1::Books", type: :request do
     end
 
     context "when the author belongs to another user" do
+      let(:user) { FactoryBot.create(:user, role: "general_user") }
       let(:another_user) { FactoryBot.create(:user) }
       let(:author) { FactoryBot.create(:author, user: another_user) }
 
@@ -128,6 +148,7 @@ RSpec.describe "Api::V1::Books", type: :request do
   end
 
   describe "PATCH api/v1/books/:id" do
+    let(:user) { FactoryBot.create(:user, :admin) }
     let(:book) { FactoryBot. create(:book, user: user) }
     let(:new_image) { fixture_file_upload("test_cover.jpg", "image/jpeg") }
 
@@ -167,6 +188,7 @@ RSpec.describe "Api::V1::Books", type: :request do
   end
 
   describe "DELETE api/v1/books/:id" do
+    let(:user) { FactoryBot.create(:user, :admin) }
     it "should delete book" do
       book = FactoryBot.create(:book, user: user)
 
@@ -190,6 +212,16 @@ RSpec.describe "Api::V1::Books", type: :request do
       expect(response).to have_http_status(:ok)
       expect(ids).to contain_exactly(my_book.id)
       expect(ids).not_to include(other_book.id)
+    end
+
+    it "does not allow a general user to update their own book" do
+      patch "/api/v1/books/#{my_book.id}",
+        params: { book: { title: "Updated title" } },
+        headers: headers,
+        as: :json
+
+      expect(response).to have_http_status(:not_found)
+      expect(my_book.reload.title).not_to eq("Updated title")
     end
 
     it "does not show other user's book" do

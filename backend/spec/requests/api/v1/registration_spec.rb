@@ -10,7 +10,8 @@ RSpec.describe "Api::V1::Users", type: :request do
           user: {
             email: "newuser@example.com",
             password: "password123",
-            password_confirmation: "password123"
+            password_confirmation: "password123",
+            role: "admin"
           }
         }
       end
@@ -28,10 +29,11 @@ RSpec.describe "Api::V1::Users", type: :request do
 
         created_user = User.find_by(email: "newuser@example.com")
         expect(created_user).not_to be_confirmed
+        expect(created_user.role).to eq("general_user")
       end
     end
 
-    context 'with uinvalid parameters' do
+    context 'with invalid parameters' do
       let(:invalid_params) do
         {
           user: {

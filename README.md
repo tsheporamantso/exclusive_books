@@ -1,8 +1,24 @@
-# Exclusive Books API
+# Exclusive Books
 
-A versioned RESTful API built with Ruby on Rails for managing a catalogue of books and their authors. The project is being developed incrementally, with an emphasis on conventional Rails patterns, data integrity, automated testing, and maintainable development workflows.
+A monorepo containing the Exclusive Books platform, currently featuring a versioned RESTful API built with Ruby on Rails for managing a catalogue of books and their authors.
 
-## Tech stack
+The project is being developed incrementally, with an emphasis on conventional Rails patterns, data integrity, automated testing, and maintainable development workflows.
+
+## Repository structure
+
+```text
+exclusive_books/
+├── backend/          # Ruby on Rails API
+├── frontend/         # React application (planned)
+├── docs/             # Project documentation
+├── .github/          # GitHub Actions and repository workflows
+├── .gitignore
+├── compose.yaml      # Shared Docker Compose infrastructure
+├── AGENTS.md         # Development instructions
+└── README.md
+```
+
+## Backend tech stack
 
 - **Ruby:** 3.3.14
 - **Ruby on Rails:** 8.1.4.1 (API-only)
@@ -110,13 +126,11 @@ curl -X POST http://localhost:3000/api/v1/books \
 
 ### Prerequisites
 
-Install the following tools:
-
 - Ruby 3.3.14
 - Bundler
 - PostgreSQL 17 (or use the provided Docker Compose service)
 - Docker Engine and Docker Compose
-- Node.js and npm (for the Git commit hooks)
+- Node.js and npm (for Git commit hooks)
 
 ### 1. Clone the repository
 
@@ -127,31 +141,34 @@ cd exclusive_books
 
 ### 2. Configure environment variables
 
-Create your local environment file from the example:
+The backend environment file is located inside `backend/`.
 
 ```bash
-cp .env.example .env
+cp backend/.env.example backend/.env
 ```
 
-The example file contains local-development placeholders for the PostgreSQL username, password, and database name. Update `.env` if your local configuration differs.
+Update the environment variables if your local configuration differs.
 
-**Do not use the example credentials in production or commit your local `.env` file.**
+**Do not use example credentials in production or commit your local `.env` file.**
 
 ### 3. Start PostgreSQL
 
+From the repository root:
+
 ```bash
-docker compose up -d db
+docker compose --env-file backend/.env up -d db
 ```
 
-This starts the PostgreSQL 17 database container defined in `compose.yaml`.
+This starts the PostgreSQL 17 database container defined in the root `compose.yaml`.
 
 ### 4. Install dependencies and prepare the database
 
+Change into the backend directory:
+
 ```bash
+cd backend
 bin/setup
 ```
-
-The setup script installs the Ruby dependencies, prepares the database, clears temporary files, and starts the development process through `bin/dev`.
 
 To prepare the environment without starting the server:
 
@@ -159,19 +176,19 @@ To prepare the environment without starting the server:
 bin/setup --skip-server
 ```
 
-The API is then available at `http://localhost:3000` when the Rails server is running.
+The API is available at `http://localhost:3000` when the Rails server is running.
 
 ## Running the test suite
 
-The project uses RSpec for model and request specifications.
+Run commands from `backend/`.
 
-Run the complete suite with:
+Run the complete suite:
 
 ```bash
 bundle exec rspec
 ```
 
-Run an individual spec file with:
+Run an individual spec file:
 
 ```bash
 bundle exec rspec spec/models/book_spec.rb
@@ -202,7 +219,7 @@ GitHub Actions runs the configured security scans and lint checks on pull reques
 
 This repository uses Conventional Commits, enforced locally with Husky and Commitlint.
 
-Install the Node development dependencies to enable the commit-message hook:
+Install the Node development dependencies from the backend directory:
 
 ```bash
 npm install
@@ -221,7 +238,9 @@ Commit messages must use an allowed type, a lowercase subject, and a maximum hea
 
 ## Project status
 
-The current implementation covers book and author CRUD operations, their model validations and associations, and corresponding automated specifications. Authentication, authorization, book image uploads, and additional catalogue capabilities are not documented as implemented features in this README.
+The current implementation covers book and author CRUD operations, their model validations and associations, and corresponding automated specifications.
+
+Authentication, authorization, book image uploads, and additional catalogue capabilities are part of the ongoing development work.
 
 ## License
 

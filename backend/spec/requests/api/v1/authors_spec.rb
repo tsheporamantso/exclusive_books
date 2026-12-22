@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe "Api::V1::Authors", type: :request do
-  let(:user) { FactoryBot.create(:user) }
+  let(:user) { FactoryBot.create(:user, role: "admin") }
   let(:headers) { auth_headers(user) }
 
   describe "GET api/v1/authors" do
@@ -38,6 +38,7 @@ RSpec.describe "Api::V1::Authors", type: :request do
 
   describe "POST api/v1/authors" do
     let(:author) { FactoryBot.create(:author, user: user) }
+    let(:user) { FactoryBot.create(:user, role: "admin") }
 
     let(:valid_params) {
       {
@@ -45,7 +46,7 @@ RSpec.describe "Api::V1::Authors", type: :request do
       }
     }
 
-     it "should create author with valid params" do
+     it "should create author with valid params and with admin role" do
        expect {
         post "/api/v1/authors", params: valid_params, headers: headers, as: :json
       }.to change(Author, :count).by(1)
@@ -121,6 +122,9 @@ RSpec.describe "Api::V1::Authors", type: :request do
   end
 
   describe "cross-user authorization" do
+    let(:admin_user) { FactoryBot.create(:user, role: 'admin') }
+    let(:user) { FactoryBot.create(:user, role: "general_user") }
+    let(:admin_headers) { auth_headers(admin_user) }
     let(:other_user) { FactoryBot.create(:user) }
     let!(:my_author) { FactoryBot.create(:author, user: user) }
     let!(:other_author) do
@@ -131,37 +135,67 @@ RSpec.describe "Api::V1::Authors", type: :request do
                        )
     end
 
-    it "does not list other user's authors" do
+    it "lists other users' authors" do
       get "/api/v1/authors", headers: headers
 
-      ids = response.parsed_body.map { |a| a["id"] }
       expect(response).to have_http_status(:ok)
-      expect(ids).to contain_exactly(my_author.id)
-      expect(ids).not_to include(other_author.id)
+
+      ids = response.parsed_body.map { |author| author["id"] }
+
+      expect(ids).to contain_exactly(
+        my_author.id,
+        other_author.id
+      )
     end
 
-    it "does not show another user's author" do
-      get "/api/v1/authors/#{other_author.id}", headers: headers, as: :json
 
-      expect(response).to have_http_status(:not_found)
-      expect(response.body).not_to include("NotYours")
+    it "shows another user's author" do
+      get "/api/v1/authors/#{other_author.id}", headers: headers
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body["id"]).to eq(other_author.id)
     end
+
 
     it "does not update another user's author" do
       patch "/api/v1/authors/#{other_author.id}",
-        params: { author: { first_name: "Hacked" } }, headers: headers, as: :json
+        headers: headers,
+        params: {
+          author: { first_name: "Updated Name" }
+        },
+        as: :json
 
-        expect(response).to have_http_status(:not_found)
-        expect(other_author.reload.first_name).to eq("NotYours")
+      expect(response).to have_http_status(:forbidden)
     end
+
 
     it "does not delete another user's author" do
       expect {
-        delete "/api/v1/authors/#{other_author.id}", headers: headers, as: :json
+        delete "/api/v1/authors/#{other_author.id}",
+          headers: headers
       }.not_to change(Author, :count)
 
-      expect(response).to have_http_status(:not_found)
-      expect(Author.exists?(other_author.id)).to be(true)
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it "allows an admin to update another user's author" do
+      patch "/api/v1/authors/#{other_author.id}",
+        headers: admin_headers,
+        params: {
+          author: { first_name: "Nelson Rholihlahla" }
+        },
+        as: :json
+
+      expect(response).to have_http_status(:ok)
+    end
+
+      it "allows an admin to delete another user's author" do
+      expect {
+        delete "/api/v1/authors/#{other_author.id}",
+          headers: admin_headers
+      }.to change(Author, :count).by(-1)
+
+      expect(response).to have_http_status(:no_content)
     end
   end
 end
