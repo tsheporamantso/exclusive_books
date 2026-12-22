@@ -142,7 +142,7 @@ end
             headers: headers
         }.not_to change(Book, :count)
 
-        expect(response).to have_http_status(:not_found)
+        expect(response).to have_http_status(:forbidden)
       end
     end
   end
@@ -219,7 +219,7 @@ end
         headers: headers,
         as: :json
 
-      expect(response).to have_http_status(:not_found)
+      expect(response).to have_http_status(:forbidden)
       expect(my_book.reload.title).not_to eq("Updated title")
     end
 
@@ -238,7 +238,7 @@ end
           }
         }, headers: headers, as: :json
 
-        expect(response).to have_http_status(:not_found)
+        expect(response).to have_http_status(:forbidden)
         expect(other_book.reload.title).to eq("Not Yours")
     end
 
@@ -252,7 +252,7 @@ end
           }
         }, headers: headers, as: :json
 
-        expect(response).to have_http_status(:not_found)
+        expect(response).to have_http_status(:forbidden)
         expect(my_book.reload.author_id).not_to eq(other_author.id)
     end
 
@@ -262,7 +262,7 @@ end
         headers: headers, as: :json
       }.not_to change(Book, :count)
 
-      expect(response).to have_http_status(:not_found)
+      expect(response).to have_http_status(:forbidden)
       expect(Book.exists?(other_book.id)).to be(true)
     end
   end
