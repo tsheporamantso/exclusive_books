@@ -7,8 +7,8 @@ This repository contains multiple applications and shared project resources.
 
 ```text
 exclusive_books/
-├── backend/          # Ruby on Rails API
-├── frontend/         # React application
+├── api/              # Ruby on Rails API
+├── web/              # React application
 ├── docs/             # Project documentation
 ├── .github/          # GitHub Actions and workflows
 ├── compose.yaml      # Shared Docker Compose configuration
@@ -19,8 +19,8 @@ exclusive_books/
 
 ### Development boundaries
 
-- Rails API development belongs inside `backend/`.
-- React application development belongs inside `frontend/`.
+- Rails API development belongs inside `api/`.
+- React application development belongs inside `web/`.
 - Project documentation belongs inside `docs/`.
 - Shared infrastructure and repository configuration remain at the root.
 - Keep the `.git` directory at the repository root.
@@ -28,15 +28,15 @@ exclusive_books/
 
 ### Backend conventions
 
-- Run Rails, Bundler, RSpec, RuboCop and other Rails-related commands from `backend/`.
+- Run Rails, Bundler, RSpec, RuboCop and other Rails-related commands from `api/`.
 - Follow existing Rails conventions and project configuration.
 - Use PostgreSQL as the database.
 - Write automated tests for new functionality and behaviour changes.
 
 ### Frontend conventions
 
-- Keep React application code and its dependencies inside `frontend/`.
-- Do not introduce frontend dependencies into the backend application.
+- Keep React application code and its dependencies inside `web/`.
+- Do not introduce web dependencies into the API application.
 
 ## 2. Git and GitHub Workflow
 

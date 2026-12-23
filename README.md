@@ -8,8 +8,8 @@ The project is being developed incrementally, with an emphasis on conventional R
 
 ```text
 exclusive_books/
-├── backend/          # Ruby on Rails API
-├── frontend/         # React application (planned)
+├── api/              # Ruby on Rails API
+├── web/              # React application (planned)
 ├── docs/             # Project documentation
 ├── .github/          # GitHub Actions and repository workflows
 ├── .gitignore
@@ -141,10 +141,10 @@ cd exclusive_books
 
 ### 2. Configure environment variables
 
-The backend environment file is located inside `backend/`.
+The API environment file is located inside `api/`.
 
 ```bash
-cp backend/.env.example backend/.env
+cp api/.env.example api/.env
 ```
 
 Update the environment variables if your local configuration differs.
@@ -156,17 +156,17 @@ Update the environment variables if your local configuration differs.
 From the repository root:
 
 ```bash
-docker compose --env-file backend/.env up -d db
+docker compose --env-file api/.env up -d db
 ```
 
 This starts the PostgreSQL 17 database container defined in the root `compose.yaml`.
 
 ### 4. Install dependencies and prepare the database
 
-Change into the backend directory:
+Change into the api directory:
 
 ```bash
-cd backend
+cd api
 bin/setup
 ```
 
@@ -180,7 +180,8 @@ The API is available at `http://localhost:3000` when the Rails server is running
 
 ## Running the test suite
 
-Run commands from `backend/`.
+Run commands from `api/`.
+
 
 Run the complete suite:
 
@@ -219,7 +220,7 @@ GitHub Actions runs the configured security scans and lint checks on pull reques
 
 This repository uses Conventional Commits, enforced locally with Husky and Commitlint.
 
-Install the Node development dependencies from the backend directory:
+Install the Node development dependencies from the api directory:
 
 ```bash
 npm install
