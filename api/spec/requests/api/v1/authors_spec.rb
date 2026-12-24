@@ -24,7 +24,7 @@ RSpec.describe "Api::V1::Authors", type: :request do
       )
     end
 
-    it "return unauthorized response without token" do
+    it "return ok response without token" do
       get "/api/v1/authors", headers: {
         "Accept" => "application/json",
         "Content-Type" => "application/json"
