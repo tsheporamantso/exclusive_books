@@ -1,5 +1,7 @@
 import axios from "axios";
 import { useQuery } from "@tanstack/react-query";
+import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
 
 interface Book  {
   id: number,
@@ -25,7 +27,15 @@ const Books = () => {
 
   if (isLoading) {
     return (
-      <p>Loading...</p>
+      <Card className="w-full max-w-xs">
+        <CardHeader>
+          <Skeleton className="h-4 w-2/3" />
+          <Skeleton className="h-4 w-1/2" />
+        </CardHeader>
+        <CardContent>
+          <Skeleton className="aspect-video w-full" />
+        </CardContent>
+      </Card>
     )
   }
 
@@ -39,12 +49,14 @@ const Books = () => {
 
       {books.map((book:Book) => {
         return (
-          <div key={book.id}>
-            <div className="flex items-center gap-2">
-              <img className="w-[150px] rounded-lg shadow-lg" src={`http://localhost:3000${book.book_image_url}`} alt={book.title} />
-              <h2 className="text-2xl">{book.title}</h2>
-            </div> 
-          </div>
+          <Card className="w-full max-w-xs">
+            <div key={book.id}>
+              <div className="flex flex-col-reverse items-start gap-2">
+                <img className="w-[150px] rounded-lg shadow-lg" src={`http://localhost:3000${book.book_image_url}`} alt={book.title} />
+                <h2 className="text-2xl">{book.title}</h2>
+              </div> 
+            </div>
+          </Card>  
         )
       })}
     </>
