@@ -1,4 +1,5 @@
 class Api::V1::BooksController < ApplicationController
+  skip_before_action :authenticate_user!, only: %i[index show]
   load_and_authorize_resource
 
   def index
