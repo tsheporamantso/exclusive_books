@@ -1,8 +1,11 @@
+import Books from "./Components/Books"
 
 function App() {
 
   return (
-    <h1 className="text-2xl font-bold">Exclusive Books</h1>
+    <section className="flex flex-col gap-4">
+      <Books />
+    </section>
   )
 }
 
