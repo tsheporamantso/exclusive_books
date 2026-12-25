@@ -45,20 +45,22 @@ const Books = () => {
 
   return (
     <>
-      <h2 className="text-3xl font-bold text-center mt-3 capitalize">book list</h2>
+      <h2 className="text-3xl font-bold text-center mt-3 mb-12 capitalize">book list</h2>
 
-      {books.map((book:Book) => {
-        return (
-          <Card className="w-full max-w-xs">
-            <div key={book.id}>
-              <div className="flex flex-col-reverse items-start gap-2">
-                <img className="w-[150px] rounded-lg shadow-lg" src={`http://localhost:3000${book.book_image_url}`} alt={book.title} />
-                <h2 className="text-2xl">{book.title}</h2>
-              </div> 
-            </div>
-          </Card>  
-        )
-      })}
+      <div className="grid sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {books.map((book:Book) => {
+          return (
+            <Card key={book.id} className="w-full max-w-xs">
+              <CardContent>
+                <div className="flex flex-col items-center gap-4">
+                  <img className="w-[150px] rounded-lg shadow-lg" src={`http://localhost:3000${book.book_image_url}`} alt={book.title} />
+                  <h2 className="text-2xl">{book.title}</h2>
+                </div>
+                </CardContent>
+            </Card>
+          )
+        })}
+      </div>
     </>
   )
 }

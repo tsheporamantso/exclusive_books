@@ -3,9 +3,9 @@ import Books from "./Components/Books"
 function App() {
 
   return (
-    <section className="flex flex-col gap-4">
+    <main className="w-full px-6 py-4">
       <Books />
-    </section>
+    </main>
   )
 }
 
