@@ -12,6 +12,11 @@ interface Book  {
   price: string,
   published_year: string,
   synopsis: string,
+  author: {
+    id: number,
+    first_name: string,
+    last_name: string
+  }
 }
 
 const Books = () => {
@@ -27,15 +32,18 @@ const Books = () => {
 
   if (isLoading) {
     return (
-      <Card className="w-full max-w-xs">
-        <CardHeader>
-          <Skeleton className="h-4 w-2/3" />
-          <Skeleton className="h-4 w-1/2" />
-        </CardHeader>
-        <CardContent>
-          <Skeleton className="aspect-video w-full" />
-        </CardContent>
-      </Card>
+      <>
+        <Skeleton className="w-[150px] h-4 text-center mt-3 mb-12"/>
+        <div className="grid sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 ">
+          <Card className="w-full max-w-xs">
+            <CardContent>
+              <div className="flex flex-col items-center gap-4">
+                <Skeleton className="w-[200px] h-4"/>
+              </div> 
+            </CardContent>
+          </Card>
+        </div>
+      </>
     )
   }
 
@@ -54,7 +62,9 @@ const Books = () => {
               <CardContent>
                 <div className="flex flex-col items-center gap-4">
                   <img className="w-[150px] rounded-lg shadow-lg" src={`http://localhost:3000${book.book_image_url}`} alt={book.title} />
-                  <h2 className="text-2xl">{book.title}</h2>
+                  <h2 className="text-lg">{book.title}</h2>
+                  <p className="text-lg font-bold">{book.author.first_name} {book.author.last_name}</p>
+                  <span className="font-bold text-2xl">R {book.price}</span>
                 </div>
                 </CardContent>
             </Card>
