@@ -151,7 +151,61 @@ Update the environment variables if your local configuration differs.
 
 **Do not use example credentials in production or commit your local `.env` file.**
 
-### 3. Start PostgreSQL
+### 3. Configure Stripe (Test Mode)
+
+The API integrates with Stripe using the Stripe Ruby SDK.
+
+#### Environment variables
+
+Add the following variables to `api/.env`:
+
+```dotenv
+STRIPE_SECRET_KEY=sk_test_your_secret_key
+STRIPE_PUBLISHABLE_KEY=pk_test_your_publishable_key
+```
+
+Add the same variable names with placeholder values to `api/.env.example`.
+
+Obtain your test-mode API keys from the [Stripe Dashboard](https://dashboard.stripe.com/test/apikeys).
+
+#### Stripe initialization
+
+Stripe API access is configured in:
+
+`api/config/initializers/stripe.rb`
+
+```ruby
+Stripe.api_key = ENV.fetch("STRIPE_SECRET_KEY")
+```
+
+The secret key is loaded from the environment and must never be committed to version control.
+
+#### Verify Stripe connectivity
+
+From the `api/` directory, run:
+
+```bash
+bin/rails runner 'puts Stripe::Balance.retrieve'
+```
+
+A successful response confirms that the API can authenticate with Stripe in test mode. The response should include:
+
+```json
+{
+  "object": "balance",
+  "livemode": false
+}
+```
+
+**Security considerations**
+
+- Use Stripe test-mode credentials during development.
+- Never commit `api/.env` or expose secret API keys.
+- Only expose the publishable key to client-side applications.
+- Never expose the secret key to the frontend.
+- Do not use test credentials in production.
+
+### 4. Start PostgreSQL
 
 From the repository root:
 
@@ -161,7 +215,7 @@ docker compose --env-file api/.env up -d db
 
 This starts the PostgreSQL 17 database container defined in the root `compose.yaml`.
 
-### 4. Install dependencies and prepare the database
+### 5. Install dependencies and prepare the database
 
 Change into the api directory:
 
