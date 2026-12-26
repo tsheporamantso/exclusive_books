@@ -7,7 +7,14 @@ class Api::V1::BooksController < ApplicationController
      .by_category(params[:category])
      .sort_by_category(params[:sort])
 
-   render json: @books.as_json(methods: :book_image_url)
+   render json: @books.as_json(
+     methods: :book_image_url,
+     include: {
+       author: {
+         only: [:id, :first_name, :last_name]
+       }
+     }
+   )
   end
 
   def show
