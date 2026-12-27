@@ -8,8 +8,8 @@ The project is being developed incrementally, with an emphasis on conventional R
 
 ```text
 exclusive_books/
-├── backend/          # Ruby on Rails API
-├── frontend/         # React application (planned)
+├── api/              # Ruby on Rails API
+├── web/              # React application (planned)
 ├── docs/             # Project documentation
 ├── .github/          # GitHub Actions and repository workflows
 ├── .gitignore
@@ -141,32 +141,86 @@ cd exclusive_books
 
 ### 2. Configure environment variables
 
-The backend environment file is located inside `backend/`.
+The API environment file is located inside `api/`.
 
 ```bash
-cp backend/.env.example backend/.env
+cp api/.env.example api/.env
 ```
 
 Update the environment variables if your local configuration differs.
 
 **Do not use example credentials in production or commit your local `.env` file.**
 
-### 3. Start PostgreSQL
+### 3. Configure Stripe (Test Mode)
+
+The API integrates with Stripe using the Stripe Ruby SDK.
+
+#### Environment variables
+
+Add the following variables to `api/.env`:
+
+```dotenv
+STRIPE_SECRET_KEY=sk_test_your_secret_key
+STRIPE_PUBLISHABLE_KEY=pk_test_your_publishable_key
+```
+
+Add the same variable names with placeholder values to `api/.env.example`.
+
+Obtain your test-mode API keys from the [Stripe Dashboard](https://dashboard.stripe.com/test/apikeys).
+
+#### Stripe initialization
+
+Stripe API access is configured in:
+
+`api/config/initializers/stripe.rb`
+
+```ruby
+Stripe.api_key = ENV.fetch("STRIPE_SECRET_KEY")
+```
+
+The secret key is loaded from the environment and must never be committed to version control.
+
+#### Verify Stripe connectivity
+
+From the `api/` directory, run:
+
+```bash
+bin/rails runner 'puts Stripe::Balance.retrieve'
+```
+
+A successful response confirms that the API can authenticate with Stripe in test mode. The response should include:
+
+```json
+{
+  "object": "balance",
+  "livemode": false
+}
+```
+
+**Security considerations**
+
+- Use Stripe test-mode credentials during development.
+- Never commit `api/.env` or expose secret API keys.
+- Only expose the publishable key to client-side applications.
+- Never expose the secret key to the frontend.
+- Do not use test credentials in production.
+
+### 4. Start PostgreSQL
 
 From the repository root:
 
 ```bash
-docker compose --env-file backend/.env up -d db
+docker compose --env-file api/.env up -d db
 ```
 
 This starts the PostgreSQL 17 database container defined in the root `compose.yaml`.
 
-### 4. Install dependencies and prepare the database
+### 5. Install dependencies and prepare the database
 
-Change into the backend directory:
+Change into the api directory:
 
 ```bash
-cd backend
+cd api
 bin/setup
 ```
 
@@ -180,7 +234,8 @@ The API is available at `http://localhost:3000` when the Rails server is running
 
 ## Running the test suite
 
-Run commands from `backend/`.
+Run commands from `api/`.
+
 
 Run the complete suite:
 
@@ -219,7 +274,7 @@ GitHub Actions runs the configured security scans and lint checks on pull reques
 
 This repository uses Conventional Commits, enforced locally with Husky and Commitlint.
 
-Install the Node development dependencies from the backend directory:
+Install the Node development dependencies from the api directory:
 
 ```bash
 npm install
