@@ -11,7 +11,7 @@ class Api::V1::BooksController < ApplicationController
      methods: :book_image_url,
      include: {
        author: {
-         only: [:id, :first_name, :last_name]
+         only: [:first_name, :last_name]
        }
      }
    )
