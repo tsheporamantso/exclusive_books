@@ -7,6 +7,8 @@ class Book < ApplicationRecord
 
   belongs_to :user
 
+  has_many :order_items, dependent: :restrict_with_error
+
   include Validatable
 
   scope :by_category, ->(category) {

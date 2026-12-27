@@ -9,6 +9,7 @@ class User < ApplicationRecord
 
   has_many :books
   has_many :authors
+  has_many :orders, dependent: :restrict_with_error
 
   ROLES = %w[admin general_user]
 
