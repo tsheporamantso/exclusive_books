@@ -19,6 +19,7 @@ Rails.application.routes.draw do
     namespace :v1 do
       resources :books, only: [ :index, :show, :create, :update, :destroy ]
       resources :authors, only: [ :index, :show, :create, :update, :destroy ]
+      resources :checkouts, only: [ :create ]
     end
   end
 end
