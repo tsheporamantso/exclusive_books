@@ -40,10 +40,10 @@ class Checkout
         raise Error, "Invalid cart item"
       end
 
-      quantity = Integer(quantity)
+      quantity = Integer(quantity.to_s, 10)
       raise Error, "Quantity must be greater than zero" unless quantity.positive?
 
-      result[Integer(book_id)] += quantity
+      result[Integer(book_id.to_s, 10)] += quantity
     rescue ArgumentError, TypeError
       raise Error, "Invalid cart item"
     end

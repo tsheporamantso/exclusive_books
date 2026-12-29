@@ -21,11 +21,36 @@ RSpec.describe Checkout do
           { book_id: 2, quantity: 1 }
         ]
       end
-
       it "returns normalized items" do
         expect(checkout.send(:normalize_items)).to eq(
           { 1 => 2, 2 => 1 }
         )
+      end
+    end
+
+    context "when quantity is fractional" do
+      let(:items) do
+        [
+          { book_id: 1, quantity: 1.5 }
+        ]
+      end
+
+      it "raises an error" do
+        expect { checkout.send(:normalize_items) }
+          .to raise_error(Checkout::Error, "Invalid cart item")
+      end
+    end
+
+    context "when book ID is fractional" do
+      let(:items) do
+        [
+          { book_id: 1.5, quantity: 1 }
+        ]
+      end
+
+      it "raises an error" do
+        expect { checkout.send(:normalize_items) }
+          .to raise_error(Checkout::Error, "Invalid cart item")
       end
     end
 

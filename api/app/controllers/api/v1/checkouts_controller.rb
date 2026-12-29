@@ -12,7 +12,7 @@ class Api::V1::CheckoutsController < ApplicationController
       client_secret: result[:client_secret]
     }, status: :created
   rescue Checkout::Error => e
-    render json: { error: e.message }, status: :unprocessable_entity
+    render json: { error: e.message }, status: :unprocessable_content
   end
 
 
